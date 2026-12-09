@@ -522,3 +522,9 @@ body {
     .hero-eyebrow { margin-bottom: 0.4rem; }
   }
 }
+
+/* composição estática decidida antes da hidratação (ver src/lib/heroProbe.ts) */
+[data-hero-static-ssr] { display: none; }
+html[data-hero="static"] [data-hero-static-ssr] { display: flex; }
+html[data-hero="static"] [data-hero-dynamic] { display: none; }
+.hero-ov[data-pending="true"] { opacity: 0; }

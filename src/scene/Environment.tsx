@@ -1,5 +1,6 @@
 "use client";
 
+import { tierAtLeast } from "@/lib/quality";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
@@ -78,8 +79,8 @@ export function SceneLighting() {
         distance={8}
         intensity={34}
         color="#fff4e2"
-        castShadow={tier === "high"}
-        shadow-mapSize={[1024, 1024]}
+        castShadow={tierAtLeast(tier, "high")}
+        shadow-mapSize={tier === "ultra" ? [2048, 2048] : [1024, 1024]}
         shadow-bias={-0.0003}
         shadow-normalBias={0.015}
       />
@@ -104,10 +105,10 @@ export function Floor() {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
       <planeGeometry args={[60, 60]} />
-      {tier === "high" ? (
+      {tierAtLeast(tier, "high") ? (
         <MeshReflectorMaterial
           blur={[400, 120]}
-          resolution={512}
+          resolution={tier === "ultra" ? 1024 : 512}
           mixBlur={1}
           mixStrength={2.2}
           mixContrast={1}
@@ -197,7 +198,7 @@ export function Atmosphere() {
     [bokehTex],
   );
 
-  const dustCount = tier === "low" ? 80 : 220;
+  const dustCount = tier === "low" ? 80 : tier === "ultra" ? 320 : 220;
   const dust = useMemo(() => {
     const g = new THREE.BufferGeometry();
     const arr = new Float32Array(dustCount * 3);

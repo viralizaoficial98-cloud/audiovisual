@@ -19,7 +19,7 @@ import {
 } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
-import type { QualityTier } from "@/lib/quality";
+import { tierAtLeast, type QualityTier } from "@/lib/quality";
 import { heroState, onHeroProgress } from "@/animation/heroState";
 import { AnimationDriver, useDriver } from "./parts/driver";
 import { SceneAssetsProvider } from "./context";
@@ -37,11 +37,18 @@ type Props = {
   onReady?: () => void;
   /** A animação não é aceitável neste aparelho mesmo na qualidade mínima. */
   onUnacceptable?: () => void;
+  /** Mesmo na resolução mínima do nível actual ainda está lenta: pede o nível abaixo (uma vez). */
+  onDowngrade?: () => void;
+  /** O contexto WebGL perdeu-se e não voltou a tempo → composição estática. */
+  onContextFailed?: () => void;
+  /** O contexto WebGL foi recuperado: a cena tem de ser recriada (texturas/ambiente perdidos). */
+  onContextRestored?: () => void;
 };
 
 /** Limites da resolução de renderização (devicePixelRatio) por nível de qualidade. */
 const DPR: Record<QualityTier, [number, number]> = {
-  high: [1, 1.75],
+  ultra: [1, 2],
+  high: [0.9, 1.5],
   medium: [0.85, 1.4],
   low: [0.7, 1.1],
 };
@@ -65,6 +72,9 @@ export default function HeroScene({
   active,
   onReady,
   onUnacceptable,
+  onDowngrade,
+  onContextFailed,
+  onContextRestored,
 }: Props) {
   // Telemóveis/tablets: desenha só quando a animação muda (≤ 30 fps; ≤ 15 fps enquanto o
   // utilizador faz scroll), sem pós-processamento e com resolução ≤ 1.25× — o GPU fica
@@ -125,7 +135,7 @@ export default function HeroScene({
         </Suspense>
         {post && (
           <EffectComposer
-            multisampling={tier === "high" ? 4 : 0}
+            multisampling={tier === "ultra" ? 4 : tier === "high" ? 2 : 0}
             enableNormalPass={false}
           >
             <Bloom
@@ -148,7 +158,7 @@ export default function HeroScene({
     <Canvas
       frameloop={!active ? "never" : "demand"}
       dpr={dprRange[1]}
-      shadows={tier === "high" ? "soft" : false}
+      shadows={tierAtLeast(tier, "high") ? "soft" : false}
       camera={{ fov: 38, near: 0.03, far: 80, position: [2.2, 1.64, 3.9] }}
       gl={{
         antialias: !post,
@@ -156,7 +166,7 @@ export default function HeroScene({
         alpha: false,
         stencil: false,
       }}
-      onCreated={({ gl, scene }) => {
+      onCreated={({ gl, scene, camera }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
         // diagnóstico de desempenho (?perf): expõe o renderer para medir draw calls/programas
@@ -164,6 +174,7 @@ export default function HeroScene({
           (window as unknown as { __viralizaGL?: unknown }).__viralizaGL = {
             gl,
             scene,
+            camera,
           };
       }}
       aria-hidden
@@ -172,7 +183,9 @@ export default function HeroScene({
         range={dprRange}
         touch={touch}
         onUnacceptable={onUnacceptable}
+        onDowngrade={onDowngrade}
       />
+      <ContextGuard onFailed={onContextFailed} onRestored={onContextRestored} />
       {content}
       {active && <OnDemandInvalidator touch={touch} />}
     </Canvas>
@@ -599,11 +612,14 @@ function AdaptiveResolution({
   range: [min, max],
   touch,
   onUnacceptable,
+  onDowngrade,
 }: {
   range: [number, number];
   touch: boolean;
   /** Mesmo na resolução mínima a animação não é aceitável (< ~8 fps) → composição estática. */
   onUnacceptable?: () => void;
+  /** Resolução mínima e ainda acima do orçamento em duas janelas seguidas → nível abaixo. */
+  onDowngrade?: () => void;
 }) {
   const setDpr = useThree((s) => s.setDpr);
   const st = useRef({
@@ -616,6 +632,7 @@ function AdaptiveResolution({
     ups: 0,
     cooldown: 0,
     badWindows: 0,
+    slowWindows: 0,
     gaveUp: false,
   });
   // orçamento por frame: ~50 fps no desktop, ~36 fps em telemóveis
@@ -653,6 +670,14 @@ function AdaptiveResolution({
           s.pending = Math.min(max, +(s.cur + 0.15).toFixed(2));
         // já na resolução mínima e ainda < ~8 fps em duas janelas seguidas → inaceitável
         s.badWindows = s.cur <= min && typical > 0.125 ? s.badWindows + 1 : 0;
+        // resolução mínima e ainda acima do orçamento (mas aceitável) em duas janelas seguidas →
+        // desce UM nível (nunca sobe: sem oscilações). O pedido repete-se no máximo duas vezes.
+        s.slowWindows = s.cur <= min && typical > budget * 1.3 ? s.slowWindows + 1 : 0;
+        if (s.slowWindows >= 2 && onDowngrade) {
+          s.slowWindows = 0;
+          s.cooldown = now + 4000;
+          onDowngrade();
+        }
         if (s.badWindows >= 2 && !s.gaveUp && onUnacceptable) {
           s.gaveUp = true;
           onUnacceptable();
@@ -731,5 +756,40 @@ function OnDemandInvalidator({ touch }: { touch: boolean }) {
       window.removeEventListener("pointermove", onPointer);
     };
   }, [invalidate, touch]);
+  return null;
+}
+
+
+/**
+ * Perda e recuperação do contexto WebGL (ex.: GPU reiniciada, pouca memória, separador em
+ * segundo plano durante muito tempo). Sem isto o canvas ficava preto para sempre.
+ *  - "lost": impede o comportamento por omissão (assim o navegador pode restaurar) e espera;
+ *  - "restored": o three.js reinicializa o estado, mas texturas geradas, mapa de ambiente e
+ *    alvos de render perdem-se → pede a recriação da cena (a sequência continua no tempo);
+ *  - se não voltar em 4 s → composição estática (o site continua totalmente utilizável).
+ */
+function ContextGuard({ onFailed, onRestored }: { onFailed?: () => void; onRestored?: () => void }) {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    const el = gl.domElement;
+    let timer = 0;
+    const lost = (e: Event) => {
+      e.preventDefault();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => onFailed?.(), 4000);
+    };
+    const restored = () => {
+      window.clearTimeout(timer);
+      heroState.prepared = -1;
+      onRestored?.();
+    };
+    el.addEventListener("webglcontextlost", lost);
+    el.addEventListener("webglcontextrestored", restored);
+    return () => {
+      window.clearTimeout(timer);
+      el.removeEventListener("webglcontextlost", lost);
+      el.removeEventListener("webglcontextrestored", restored);
+    };
+  }, [gl, onFailed, onRestored]);
   return null;
 }

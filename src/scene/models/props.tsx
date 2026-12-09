@@ -1,5 +1,6 @@
 "use client";
 
+import { withSlot } from "./slots";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { hash, type Vec3 } from "@/animation/math";
@@ -7,7 +8,7 @@ import { useAssets } from "../context";
 import { Box, Cyl, Plane, Rod, Soft } from "../parts/shapes";
 
 /** Cadeirão estofado (área de podcast). Frente em +Z local. */
-export function Armchair({ fabric }: { fabric?: THREE.Material }) {
+function ArmchairProcedural({ fabric }: { fabric?: THREE.Material }) {
   const { mat } = useAssets();
   const f = fabric ?? mat.fabric;
   return (
@@ -37,7 +38,7 @@ export function Armchair({ fabric }: { fabric?: THREE.Material }) {
 }
 
 /** Sofá de pele preto com almofadas (área de recepção/showcase). */
-export function Sofa() {
+function SofaProcedural() {
   const { mat } = useAssets();
   return (
     <group>
@@ -109,7 +110,7 @@ export function CoffeeTable({ r = 0.55 }: { r?: number }) {
 }
 
 /** Microfone dinâmico de podcast com cubo VIRALIZA. */
-export function PodcastMic() {
+function PodcastMicProcedural() {
   const { mat } = useAssets();
   return (
     <group>
@@ -130,7 +131,7 @@ export function PodcastMic() {
 }
 
 /** Auscultadores. */
-export function Headphones() {
+function HeadphonesProcedural() {
   const { mat } = useAssets();
   return (
     <group>
@@ -161,7 +162,7 @@ export function Mug() {
 }
 
 /** Planta em vaso — folhas instanciadas (1 draw call por planta). */
-export function Plant({ height = 1.2, pot = "gold" as "gold" | "black", leaves = 18, seed = 1 }: { height?: number; pot?: "gold" | "black"; leaves?: number; seed?: number }) {
+function PlantProcedural({ height = 1.2, pot = "gold" as "gold" | "black", leaves = 18, seed = 1 }: { height?: number; pot?: "gold" | "black"; leaves?: number; seed?: number }) {
   const { mat } = useAssets();
   const ref = useRef<THREE.InstancedMesh>(null);
   const geo = useMemo(() => {
@@ -198,7 +199,7 @@ export function Plant({ height = 1.2, pot = "gold" as "gold" | "black", leaves =
 }
 
 /** Ecrã de TV com moldura. */
-export function Tv({ w = 1.6, h = 0.92 }: { w?: number; h?: number }) {
+function TvProcedural({ w = 1.6, h = 0.92 }: { w?: number; h?: number }) {
   const { mat } = useAssets();
   return (
     <group>
@@ -209,7 +210,7 @@ export function Tv({ w = 1.6, h = 0.92 }: { w?: number; h?: number }) {
 }
 
 /** Corpo simplificado de câmara de estúdio (lente para -X), para os tripés da fase 4. */
-export function StudioCameraBody() {
+function StudioCameraBodyProcedural() {
   const { mat } = useAssets();
   return (
     <group>
@@ -356,3 +357,12 @@ export function MicArmRods({ clamp, elbow, tip }: { clamp: Vec3; elbow: Vec3; ti
     </group>
   );
 }
+
+// Ranhuras GLB (vazias por defeito: ver slots.tsx)
+export const Armchair = withSlot("armchair", ArmchairProcedural);
+export const Sofa = withSlot("sofa", SofaProcedural);
+export const PodcastMic = withSlot("podcast-mic", PodcastMicProcedural);
+export const Headphones = withSlot("headphones", HeadphonesProcedural);
+export const Tv = withSlot("tv", TvProcedural);
+export const StudioCameraBody = withSlot("studio-camera", StudioCameraBodyProcedural);
+export const Plant = withSlot("plant", PlantProcedural);

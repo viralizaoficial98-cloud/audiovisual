@@ -33,7 +33,7 @@ function Eyebrow({ n, label }: { n: string; label: string }) {
   );
 }
 
-export function HeroOverlay({ onSkip }: { onSkip: () => void }) {
+export function HeroOverlay({ onSkip, pending = false }: { onSkip: () => void; pending?: boolean }) {
   const barRef = useRef<HTMLDivElement>(null);
   const mobileBar = useRef<HTMLDivElement>(null);
   const chapterRefs = useRef<Array<HTMLLIElement | null>>([]);
@@ -66,7 +66,7 @@ export function HeroOverlay({ onSkip }: { onSkip: () => void }) {
   }, []);
 
   return (
-    <div className="hero-ov pointer-events-none absolute inset-0 z-10 text-white">
+    <div data-pending={pending ? "true" : undefined} className="hero-ov pointer-events-none absolute inset-0 z-10 text-white">
       {/* gradientes para legibilidade sem tapar a cena */}
       <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-ink/80 to-transparent md:h-40" aria-hidden />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/85 to-transparent md:h-56" aria-hidden />

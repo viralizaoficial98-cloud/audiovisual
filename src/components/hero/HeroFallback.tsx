@@ -59,14 +59,16 @@ export function ImageSequenceFallback() {
 }
 
 /** Versão estática para quem prefere movimento reduzido (prefers-reduced-motion). */
-export function StaticHero() {
+export function StaticHero({ ssr = false }: { ssr?: boolean }) {
+  // ssr: versão incluída no HTML do servidor e mostrada por CSS (html[data-hero="static"]) antes
+  // da hidratação; depois da decisão no cliente é substituída pela versão "real" (sem ssr)
   return (
-    <section id="inicio" className="relative flex min-h-[100svh] items-end overflow-hidden bg-ink">
-      <Image src="/images/estudio-podcast.webp" alt="Visualização conceptual do estúdio de podcast VIRALIZA totalmente montado" fill priority sizes="100vw" className="object-cover" />
+    <section id={ssr ? undefined : "inicio"} data-hero-static-ssr={ssr ? "" : undefined} className="relative flex min-h-[100svh] items-end overflow-hidden bg-ink">
+      <Image src="/images/estudio-podcast.webp" alt="Visualização conceptual do estúdio de podcast VIRALIZA totalmente montado" fill sizes="100vw" fetchPriority="high" className="object-cover" />
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/10" />
       <div className="relative z-10 w-full px-5 pt-40 pb-20 text-center text-white md:pb-28">
         <p className="mb-4 text-[11px] font-semibold tracking-[0.36em] text-brand uppercase">Luanda · Angola</p>
-        <h1 id="hero-title" className="font-display text-[2.5rem] leading-[0.95] font-extrabold tracking-tight sm:text-6xl md:text-[5.5rem]">
+        <h1 id={ssr ? undefined : "hero-title"} className="font-display text-[2.5rem] leading-[0.95] font-extrabold tracking-tight sm:text-6xl md:text-[5.5rem]">
           VIRALIZA
           <br />
           <span className="text-brand">AUDIOVISUAL &amp; PODCAST</span>
