@@ -2,6 +2,8 @@
 
 /* ecrãs baixos (telemóveis pequenos, portáteis em horizontal): composições mais compactas */
 @custom-variant short (@media (max-height: 700px));
+/* telemóveis na horizontal e ecrãs muito baixos: composição compacta própria (altura ≤ 520 px) */
+@custom-variant squat (@media (max-height: 520px) and (min-aspect-ratio: 11/10));
 
 @theme {
   --color-ink: #080808;
@@ -42,6 +44,13 @@
 
 :root {
   color-scheme: dark;
+}
+
+/* 2K/4K/ultrawide: a interface (rem) cresce com a largura do ecrã, em vez de ficar minúscula */
+@media (min-width: 1920px) {
+  html {
+    font-size: min(calc(16px + (100vw - 1920px) * 0.006), 28px);
+  }
 }
 
 html {
@@ -433,3 +442,89 @@ body {
 }
 
 }
+
+
+/* =====================================================================
+   HERO — composição por zonas. A geometria depende da largura E da altura:
+   vertical (largura ≤ altura), compacta (altura ≤ 520 px em horizontal) e normal.
+   Os textos ficam em zonas de segurança; a câmara 3D desloca o cenário para o lado
+   oposto (ver CameraRig.tsx → VIEW_SHIFT), por isso título e objectos não colidem.
+   ===================================================================== */
+@layer components {
+  .hero-ov,
+  .hero-pill-loader {
+    --hx: max(clamp(1.25rem, 4.2vw, 3.5rem), env(safe-area-inset-left, 0px));
+    --hxr: max(clamp(1.25rem, 4.2vw, 3.5rem), env(safe-area-inset-right, 0px));
+    --hb: max(1.25rem, env(safe-area-inset-bottom, 0px));
+    --ht: 6rem; /* zona livre por baixo do cabeçalho */
+    --h2: clamp(1.7rem, min(7vw, 6.2vh + 0.7rem), 4.2rem);
+    --h-intro: clamp(1.5rem, min(5vw, 5.4vh + 0.6rem), 2.7rem);
+    --h-reveal: clamp(1.7rem, min(6.2vw, 5.2vh + 0.8rem), 3.4rem);
+    --nav-gap: 0px;
+  }
+  @media (min-width: 1280px) and (min-height: 700px) {
+    .hero-ov { --nav-gap: 5.5rem; }
+    .hero-ov .hero-nav { display: flex; }
+  }
+  .hero-ov .hero-ph { position: absolute; text-shadow: 0 2px 28px rgb(0 0 0 / 0.55); }
+  .hero-ov .hero-h2 { font-size: var(--h2); max-width: 11em; text-wrap: balance; }
+
+  /* escurecimento local e discreto por trás de cada título (desvanece com o próprio bloco) */
+  .hero-ov .hero-scrim { isolation: isolate; }
+  .hero-ov .hero-scrim::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -3rem -3.5rem;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgb(8 8 8 / 0.62), rgb(8 8 8 / 0.28) 55%, transparent 78%);
+  }
+
+  .hero-ph-intro { left: var(--hx); bottom: calc(var(--hb) + 3.2rem); max-width: 40rem; }
+  .hero-ph-intro .hero-intro-title { font-size: var(--h-intro); }
+  .hero-ph-camera { left: var(--hx); top: 50%; transform: translateY(-50%); max-width: min(34rem, 52vw); }
+  .hero-ph-lights { right: calc(var(--hxr) + var(--nav-gap)); top: clamp(8.75rem, 14vh, 10.5rem); text-align: right; max-width: min(36rem, 56vw); }
+  .hero-ph-lights .hero-eyebrow { justify-content: flex-end; }
+  .hero-ph-studio { left: var(--hx); top: 16%; max-width: min(40rem, 58vw); }
+  .hero-ph-reveal {
+    left: var(--hx); right: var(--hxr); bottom: max(var(--hb), 5%);
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .hero-ph-reveal .hero-reveal-title { font-size: var(--h-reveal); }
+  .hero-skip { top: 6rem; right: var(--hxr); }
+  .hero-pill-loader { top: 6rem; left: var(--hx); }
+
+  /* —— vertical: textos no topo (por baixo do cabeçalho), cenário desce; revelação em baixo —— */
+  @media (max-aspect-ratio: 1/1) {
+    .hero-ov { --ht: 8.1rem; --h2: clamp(1.8rem, 8.4vw, 3.4rem); --h-intro: clamp(1.55rem, 7.4vw, 2.6rem); --h-reveal: clamp(1.75rem, 8.2vw, 3rem); }
+    .hero-ph-intro { bottom: calc(var(--hb) + 6.75rem); }
+    .hero-ph-camera, .hero-ph-lights, .hero-ph-studio {
+      left: var(--hx); right: var(--hxr); top: var(--ht); transform: none; max-width: none; text-align: left;
+    }
+    .hero-ph-lights .hero-eyebrow { justify-content: flex-start; }
+    .hero-ov .hero-h2 { max-width: 9.5em; }
+    .hero-ph-reveal { bottom: calc(var(--hb) + 0.5rem); }
+    .hero-skip, .hero-pill-loader { top: 4.5rem; }
+    .hero-skip { min-height: 2.75rem; }
+  }
+
+  /* —— compacto: telemóvel na horizontal / ecrãs baixos —— */
+  @media (max-height: 520px) and (min-aspect-ratio: 11/10) {
+    .hero-ov { --ht: 3.5rem; --hb: max(0.75rem, env(safe-area-inset-bottom, 0px)); --h2: clamp(1.25rem, 8.6vh, 2.1rem); --h-intro: clamp(1.25rem, 8vh, 2rem); --h-reveal: clamp(1.25rem, 8.4vh, 2rem); --nav-gap: 0px; }
+    .hero-ph-intro { bottom: calc(var(--hb) + 0.25rem); max-width: min(30rem, 58vw); }
+    .hero-ph-camera { max-width: 46vw; }
+    .hero-ph-lights { top: 50%; transform: translateY(-50%); max-width: 46vw; }
+    .hero-ph-studio { top: 50%; transform: translateY(-50%); max-width: 48vw; }
+    .hero-ov .hero-h2 { max-width: 12em; }
+    .hero-ph-reveal { right: auto; width: min(48vw, 27rem); align-items: flex-start; text-align: left; bottom: var(--hb); }
+    .hero-skip { top: 3.1rem; min-height: 2.25rem; padding: 0.35rem 0.8rem; }
+    .hero-pill-loader { top: 3.1rem; }
+    .hero-eyebrow { margin-bottom: 0.4rem; }
+  }
+}
+
+/* composição estática decidida antes da hidratação (ver src/lib/heroProbe.ts) */
+[data-hero-static-ssr] { display: none; }
+html[data-hero="static"] [data-hero-static-ssr] { display: flex; }
+html[data-hero="static"] [data-hero-dynamic] { display: none; }
+.hero-ov[data-pending="true"] { opacity: 0; }

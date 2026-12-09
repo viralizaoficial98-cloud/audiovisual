@@ -4,13 +4,48 @@
  * Em tempo real, a resolução adaptativa da cena (AdaptiveResolution) ajusta ainda o
  * devicePixelRatio se o ritmo dos frames cair.
  */
-export type QualityTier = "high" | "medium" | "low";
+import { SOFTWARE_GPU_RE, readHeroProbe } from "./heroProbe";
+
+export type QualityTier = "ultra" | "high" | "medium" | "low";
+
+const ORDER: QualityTier[] = ["low", "medium", "high", "ultra"];
+/** O nível `t` é pelo menos `min` (ex.: ultra ⊇ high). */
+export const tierAtLeast = (t: QualityTier, min: QualityTier) => ORDER.indexOf(t) >= ORDER.indexOf(min);
+/** Nível imediatamente abaixo (o mais baixo mantém-se). */
+export const lowerTier = (t: QualityTier): QualityTier => ORDER[Math.max(0, ORDER.indexOf(t) - 1)];
+
+/**
+ * Se a animação não correu bem neste separador (resolução mínima e ainda lenta), o nível desce
+ * UMA vez e fica registado para a sessão: as visitas seguintes começam já abaixo, sem repetir o
+ * período de adaptação. Nunca sobe durante a animação (evita oscilações de qualidade).
+ */
+const CAP_KEY = "viraliza:tier-cap";
+export function rememberTierCap(t: QualityTier) {
+  try {
+    window.sessionStorage.setItem(CAP_KEY, t);
+  } catch {
+    /* armazenamento bloqueado: só não persiste */
+  }
+}
+function readTierCap(): QualityTier | null {
+  try {
+    const v = window.sessionStorage.getItem(CAP_KEY);
+    return v && (ORDER as string[]).includes(v) ? (v as QualityTier) : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Nome da GPU (quando o navegador o revela), lido no teste de WebGL. */
 let gpuName = "";
 
 export function detectWebGL(): boolean {
   if (typeof window === "undefined") return false;
+  const probe = readHeroProbe(); // já medido por um script inline, antes da hidratação
+  if (probe) {
+    gpuName = probe.gpu;
+    return probe.webgl;
+  }
   try {
     const canvas = document.createElement("canvas");
     const gl = (canvas.getContext("webgl2") || canvas.getContext("webgl")) as WebGLRenderingContext | null;
@@ -32,7 +67,7 @@ export function detectWebGL(): boolean {
 /** O nível foi imposto por parâmetro (?quality=…) — diagnóstico e testes. */
 export function isTierForced(): boolean {
   if (typeof window === "undefined") return false;
-  return /[?&]quality=(high|medium|low)\b/.test(window.location.search);
+  return /[?&]quality=(ultra|high|medium|low)\b/.test(window.location.search);
 }
 
 /** Características do aparelho (as que o navegador revela). */
@@ -46,7 +81,7 @@ function device() {
     memory: nav.deviceMemory ?? 8,
     coarse: window.matchMedia("(pointer: coarse)").matches,
     small: Math.min(window.innerWidth, window.innerHeight) < 600,
-    software: /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpuName),
+    software: SOFTWARE_GPU_RE.test(gpuName),
   };
 }
 
@@ -67,24 +102,44 @@ export function detectTier(): QualityTier {
   if (typeof window === "undefined") return "medium";
   const params = new URLSearchParams(window.location.search);
   const forced = params.get("quality");
-  if (forced === "high" || forced === "medium" || forced === "low") return forced;
+  if (forced === "ultra" || forced === "high" || forced === "medium" || forced === "low") return forced;
+  const t = baseTier();
+  const cap = readTierCap();
+  return cap && !tierAtLeast(cap, t) ? cap : t;
+}
 
+/** GPUs dedicadas de gama alta / Apple Silicon (o Safari esconde o nome: "Apple GPU"). */
+const STRONG_GPU_RE = /nvidia|geforce|rtx|gtx|radeon (rx|pro)|apple m\d|apple gpu/i;
+
+function baseTier(): QualityTier {
   const d = device();
   // renderização por software (sem GPU real): só o essencial
   if (d.software) return "low";
   // telemóveis e tablets: qualidade optimizada (sem pós-processamento, resolução ≤ 1.25×);
-  // "low" só para aparelhos claramente modestos
+  // "low" só para aparelhos claramente modestos; nunca "high/ultra" (o ecrã táctil é o limite)
   if (d.coarse || d.small) return !d.ios && (d.memory <= 3 || d.cores <= 4) ? "low" : "medium";
   // computadores modestos
   if (d.cores <= 2 || d.memory <= 2) return "low";
   // computadores convencionais: GPU integrada (Intel HD/UHD/Iris, APUs AMD "Radeon Graphics",
   // ARM) ou 4 núcleos → qualidade equilibrada (pós-processamento sim, sombras não).
-  // GPUs dedicadas e Apple Silicon com mais núcleos → qualidade cinematográfica elevada.
   if (d.cores <= 4 || /intel(?!.*\barc\b)|radeon\(tm\) graphics|radeon graphics|vega \d+ graphics|mali|adreno|powervr/i.test(gpuName)) return "medium";
+  // GPU capaz + CPU/memória folgados → ultra; restantes computadores bons → high
+  if (d.cores >= 8 && d.memory >= 8 && STRONG_GPU_RE.test(gpuName)) return "ultra";
   return "high";
 }
 
 export function prefersReducedMotion(): boolean {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
+ * Ligação lenta ou "poupar dados": o motor 3D (~1 MB de JavaScript + texturas) não compensa →
+ * composição final estática (leve), com todos os botões. Só onde o navegador revela o estado
+ * da rede (Chromium); nos outros a cena carrega normalmente, em segundo plano.
+ */
+export function isSlowConnection(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !!c && (c.saveData === true || c.effectiveType === "slow-2g" || c.effectiveType === "2g");
 }

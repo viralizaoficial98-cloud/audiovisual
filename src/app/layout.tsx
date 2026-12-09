@@ -3,6 +3,7 @@ import "@fontsource-variable/sora";
 import "@fontsource-variable/inter";
 import "./globals.css";
 import { site } from "@/config/site";
+import { HERO_PROBE_SCRIPT } from "@/lib/heroProbe";
 
 const title = "VIRALIZA Audiovisual & Podcast | Estúdio de Podcast em Luanda e Cobertura de Eventos";
 const description =
@@ -94,7 +95,11 @@ const jsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-AO">
+    <html lang="pt-AO" suppressHydrationWarning>
+      <head>
+        {/* decide a composição estática antes do primeiro frame (ver src/lib/heroProbe.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: HERO_PROBE_SCRIPT }} />
+      </head>
       <body>
         <a href="#conteudo" className="sr-only z-[100] rounded-full bg-brand px-5 py-3 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-4 focus:left-4">
           Saltar para o conteúdo

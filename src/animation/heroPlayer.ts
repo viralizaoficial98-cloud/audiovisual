@@ -25,6 +25,8 @@ export type HeroPlayer = {
   /** A sequência chegou ao fim (estado final, sem loop). */
   readonly finished: boolean;
   skip: () => void;
+  /** Volta ao início e reproduz de novo (botão "Rever introdução"). */
+  restart: () => void;
   /** Fracção do tempo (0–1) — usado por testes e diagnóstico. */
   seek: (u: number) => void;
   readonly time: number;
@@ -106,6 +108,13 @@ export function createHeroPlayer(tl: gsap.core.Timeline, opts: { gated: boolean;
     skip() {
       u = 1;
       apply();
+    },
+    restart() {
+      u = 0;
+      apply();
+      holdUntil = performance.now() + introHold;
+      started = true;
+      kick();
     },
     seek(t) {
       u = Math.max(0, Math.min(1, t));
