@@ -12,6 +12,8 @@ npm test             # testes unitários (preços, mensagens, validações, time
 npm run test:e2e     # testes no browser (precisa do servidor a correr)
 ```
 
+> **Optimização responsiva do hero** (layouts por largura+altura, zonas de segurança do texto, introdução por sessão, matriz de testes determinística): ver [`docs/OTIMIZACAO-HERO.md`](docs/OTIMIZACAO-HERO.md). `node tests/e2e/matrix.mjs` gera capturas congeladas em 17 resoluções e verifica cortes, CTAs e scroll horizontal.
+
 ## Como funciona a animação
 
 ### Introdução: montagem magnética da câmara (3D real)
