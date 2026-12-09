@@ -72,9 +72,9 @@ export function Header() {
         solid ? "border-b border-white/8 bg-ink/90 backdrop-blur-xl" : "border-b border-transparent bg-transparent",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 md:h-20 md:px-10">
+      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between pr-[max(1.25rem,env(safe-area-inset-right))] pl-[max(1.25rem,env(safe-area-inset-left))] md:h-20 md:pr-[max(2.5rem,env(safe-area-inset-right))] md:pl-[max(2.5rem,env(safe-area-inset-left))] squat:h-11 min-[1920px]:max-w-[1680px]">
         <a href="#inicio" className="flex items-center" aria-label="VIRALIZA Audiovisual & Podcast — início">
-          <Image src="/brand/viraliza-logo.png" alt="VIRALIZA" width={1162} height={248} priority className="h-6 w-auto md:h-7" />
+          <Image src="/brand/viraliza-logo.png" alt="VIRALIZA" width={1162} height={248} sizes="140px" priority className="h-6 w-auto md:h-7 squat:h-5" />
           <span className="ml-3 hidden border-l border-white/20 pl-3 text-[10px] font-semibold tracking-[0.28em] text-white/60 uppercase sm:inline">
             Audiovisual &amp; Podcast
           </span>
@@ -93,13 +93,13 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <a href="#reserva" className="hidden rounded-full bg-brand px-5 py-2.5 text-[12px] font-bold tracking-[0.14em] text-ink uppercase transition hover:bg-white sm:inline-flex">
+          <a href="#reserva" className="hidden rounded-full bg-brand px-5 py-2.5 text-[12px] squat:py-1.5 squat:text-[11px] font-bold tracking-[0.14em] text-ink uppercase transition hover:bg-white sm:inline-flex">
             Reservar podcast
           </a>
           <button
             ref={toggle}
             type="button"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-ink/40 backdrop-blur-md lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-ink/40 backdrop-blur-md squat:h-9 squat:w-9 lg:hidden"
             aria-expanded={open}
             aria-controls="menu-movel"
             aria-label={open ? "Fechar menu" : "Abrir menu"}
@@ -117,7 +117,7 @@ export function Header() {
         createPortal(
         <div id="menu-movel" ref={panel} role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-[60] flex flex-col bg-ink/97 px-6 pt-6 pb-10 backdrop-blur-xl lg:hidden">
           <div className="flex items-center justify-between">
-            <Image src="/brand/viraliza-logo.png" alt="VIRALIZA" width={1162} height={248} className="h-6 w-auto" />
+            <Image src="/brand/viraliza-logo.png" alt="VIRALIZA" width={1162} height={248} sizes="140px" className="h-6 w-auto" />
             <button type="button" onClick={() => setOpen(false)} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15" aria-label="Fechar menu">
               <IconClose />
             </button>

@@ -88,3 +88,14 @@ export function prefersReducedMotion(): boolean {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
+
+/**
+ * Ligação lenta ou "poupar dados": o motor 3D (~1 MB de JavaScript + texturas) não compensa →
+ * composição final estática (leve), com todos os botões. Só onde o navegador revela o estado
+ * da rede (Chromium); nos outros a cena carrega normalmente, em segundo plano.
+ */
+export function isSlowConnection(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !!c && (c.saveData === true || c.effectiveType === "slow-2g" || c.effectiveType === "2g");
+}

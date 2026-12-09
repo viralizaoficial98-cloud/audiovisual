@@ -64,6 +64,24 @@ export const CAMERA_KEYS: K[] = [
 
 const DESIGN_ASPECT = 16 / 9;
 
+/**
+ * Zonas de segurança dos textos: em cada fase com título, o cenário é deslocado (view offset da
+ * câmara — sem mexer na montagem) para o lado oposto ao texto. [x, y] em fracção do ecrã;
+ * x > 0 move o cenário para a direita, y > 0 para cima. As janelas coincidem com OVERLAY_TIMING.
+ * Layouts (os mesmos da CSS em globals.css → "HERO"): vertical, compacto (altura ≤ 520 px) e normal.
+ */
+type Shift = [number, number];
+const VIEW_SHIFT: Record<"portrait" | "squat" | "wide", Record<"camera" | "lights" | "studio" | "reveal", Shift>> = {
+  portrait: { camera: [0, -0.13], lights: [0, -0.13], studio: [0, -0.12], reveal: [0, 0.16] },
+  squat: { camera: [0.14, 0], lights: [-0.11, 0], studio: [0.13, 0], reveal: [0.17, 0] },
+  wide: { camera: [0.05, 0], lights: [-0.04, -0.13], studio: [0.05, 0], reveal: [0, 0.1] },
+};
+const bump = (p: number, a: number, b: number, c: number, d: number) => range(p, a, b) - range(p, c, d);
+export function layoutOf(w: number, h: number): "portrait" | "squat" | "wide" {
+  if (w <= h) return "portrait";
+  return h <= 520 && w / h >= 1.1 ? "squat" : "wide";
+}
+
 export function CameraRig({ parallax = true }: { parallax?: boolean }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
@@ -71,6 +89,7 @@ export function CameraRig({ parallax = true }: { parallax?: boolean }) {
   const pos = useMemo(() => new THREE.Vector3(), []);
   const tgt = useMemo(() => new THREE.Vector3(), []);
   const pointer = useRef({ x: 0, y: 0, sx: 0, sy: 0 });
+  const view = useRef({ x: 0, y: 0, w: 0, h: 0 });
 
   useEffect(() => {
     if (!parallax) return;
@@ -123,6 +142,24 @@ export function CameraRig({ parallax = true }: { parallax?: boolean }) {
     const dist = pos.distanceTo(tgt);
     pos.x += pt.sx * 0.035 * dist;
     pos.y -= pt.sy * 0.02 * dist;
+
+    // deslocamento do cenário para libertar a zona do texto da fase actual
+    const sh = VIEW_SHIFT[layoutOf(size.width, size.height)];
+    const wc = bump(p, 0.3, 0.34, 0.385, 0.415);
+    const wl = bump(p, 0.505, 0.518, 0.534, 0.543);
+    const ws = bump(p, 0.6, 0.63, 0.69, 0.715);
+    const wr = range(p, 0.92, 0.975);
+    // telemóveis verticais baixos (ex.: 320×568): o bloco de título/botões ocupa mais ecrã → sobe mais o cenário
+    const tallBoost = layoutOf(size.width, size.height) === "portrait" ? Math.max(0, (700 - size.height) / 700) * 0.45 : 0;
+    const sx = wc * sh.camera[0] + wl * sh.lights[0] + ws * sh.studio[0] + wr * sh.reveal[0];
+    const sy = wc * sh.camera[1] + wl * sh.lights[1] + ws * sh.studio[1] + wr * (sh.reveal[1] + tallBoost);
+    const v = view.current;
+    const [vx, vy] = [-sx * size.width, sy * size.height];
+    if (Math.abs(vx - v.x) > 0.25 || Math.abs(vy - v.y) > 0.25 || v.w !== size.width || v.h !== size.height) {
+      Object.assign(v, { x: vx, y: vy, w: size.width, h: size.height });
+      if (Math.abs(vx) < 0.25 && Math.abs(vy) < 0.25) camera.clearViewOffset();
+      else camera.setViewOffset(size.width, size.height, vx, vy, size.width, size.height);
+    }
 
     camera.position.copy(pos);
     if (Math.abs(camera.fov - fov) > 1e-3) {
