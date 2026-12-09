@@ -145,3 +145,25 @@ test("mensagem de pré-reserva por WhatsApp", () => {
   assert.ok(raw.includes("80.000 Kz"));
   assert.ok(raw.includes("Gravação bruta"));
 });
+
+test("níveis de qualidade: ordem, descida e nunca abaixo de 'low'", async () => {
+  const { tierAtLeast, lowerTier } = await import("@/lib/quality");
+  assert.ok(tierAtLeast("ultra", "high") && tierAtLeast("high", "high") && !tierAtLeast("medium", "high"));
+  assert.equal(lowerTier("ultra"), "high");
+  assert.equal(lowerTier("high"), "medium");
+  assert.equal(lowerTier("medium"), "low");
+  assert.equal(lowerTier("low"), "low");
+});
+
+test("sonda inicial do hero: o script inline contém as regras de decisão", async () => {
+  const { HERO_PROBE_SCRIPT, SOFTWARE_GPU_RE } = await import("@/lib/heroProbe");
+  assert.ok(SOFTWARE_GPU_RE.test("Google SwiftShader") && !SOFTWARE_GPU_RE.test("NVIDIA GeForce RTX 3060"));
+  for (const s of ["prefers-reduced-motion", "saveData", "data-hero", "__heroProbe", "WEBGL_lose_context", "quality=(ultra|high|medium|low)"]) assert.ok(HERO_PROBE_SCRIPT.includes(s), s);
+  // é código válido (executa sem lançar num ambiente sem DOM → apanha o erro internamente)
+  assert.doesNotThrow(() => new Function(HERO_PROBE_SCRIPT)());
+});
+
+test("ranhuras GLB: registo vazio por defeito (nada externo é carregado)", async () => {
+  const src = (await import("node:fs")).readFileSync("src/scene/models/slots.tsx", "utf8");
+  assert.ok(/export const GLB_MODELS[^=]*=\s*\{\s*\};/.test(src), "GLB_MODELS deve estar vazio até haver um modelo validado");
+});
