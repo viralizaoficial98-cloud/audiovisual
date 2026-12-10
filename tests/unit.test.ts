@@ -145,3 +145,67 @@ test("mensagem de pré-reserva por WhatsApp", () => {
   assert.ok(raw.includes("80.000 Kz"));
   assert.ok(raw.includes("Gravação bruta"));
 });
+
+test("níveis de qualidade: ordem, descida e nunca abaixo de 'low'", async () => {
+  const { tierAtLeast, lowerTier } = await import("@/lib/quality");
+  assert.ok(tierAtLeast("ultra", "high") && tierAtLeast("high", "high") && !tierAtLeast("medium", "high"));
+  assert.equal(lowerTier("ultra"), "high");
+  assert.equal(lowerTier("high"), "medium");
+  assert.equal(lowerTier("medium"), "low");
+  assert.equal(lowerTier("low"), "low");
+});
+
+test("sonda inicial do hero: o script inline contém as regras de decisão", async () => {
+  const { HERO_PROBE_SCRIPT, SOFTWARE_GPU_RE } = await import("@/lib/heroProbe");
+  assert.ok(SOFTWARE_GPU_RE.test("Google SwiftShader") && !SOFTWARE_GPU_RE.test("NVIDIA GeForce RTX 3060"));
+  for (const s of ["prefers-reduced-motion", "saveData", "data-hero", "__heroProbe", "WEBGL_lose_context", "quality=(ultra|high|medium|low)"]) assert.ok(HERO_PROBE_SCRIPT.includes(s), s);
+  // é código válido (executa sem lançar num ambiente sem DOM → apanha o erro internamente)
+  assert.doesNotThrow(() => new Function(HERO_PROBE_SCRIPT)());
+});
+
+test("ranhuras GLB: registo vazio por defeito (nada externo é carregado)", async () => {
+  const src = (await import("node:fs")).readFileSync("src/scene/models/slots.tsx", "utf8");
+  assert.ok(/export const GLB_MODELS[^=]*=\s*\{\s*\};/.test(src), "GLB_MODELS deve estar vazio até haver um modelo validado");
+});
+
+test("movimento suave: ritmo contínuo entre fases e câmara sem arranques bruscos", async () => {
+  const { scrollToScene, sceneToScroll, HERO_DURATION_S } = await import("@/animation/phases");
+  // o mapa tempo → cena é monótono e o seu ritmo (derivada) varia de forma contínua
+  let prev = 0;
+  let prevRate = -1;
+  let maxJump = 0;
+  const N = 4000;
+  for (let i = 0; i <= N; i++) {
+    const p = scrollToScene(i / N);
+    assert.ok(p >= prev - 1e-12, "monótono");
+    if (i > 0) {
+      const rate = (p - prev) * N;
+      if (prevRate >= 0) maxJump = Math.max(maxJump, Math.abs(rate - prevRate));
+      prevRate = rate;
+    }
+    prev = p;
+  }
+  assert.ok(maxJump < 0.01, `ritmo contínuo (salto máx ${maxJump.toFixed(4)})`);
+  assert.ok(Math.abs(sceneToScroll(scrollToScene(0.5)) - 0.5) < 1e-9);
+
+  // câmara: velocidade (posição + alvo) com aceleração limitada; para suavemente no fim
+  const out = [0, 0, 0, 0, 0, 0, 0];
+  let last: number[] | null = null;
+  let lastSpeed = 0;
+  let maxAcc = 0;
+  let endSpeed = 0;
+  const M = 3400;
+  const dt = HERO_DURATION_S / M;
+  for (let i = 0; i <= M; i++) {
+    sampleKeys(CAMERA_KEYS, scrollToScene(i / M), out);
+    if (last) {
+      const s = (Math.hypot(out[0] - last[0], out[1] - last[1], out[2] - last[2]) + Math.hypot(out[3] - last[3], out[4] - last[4], out[5] - last[5])) / dt;
+      maxAcc = Math.max(maxAcc, Math.abs(s - lastSpeed) / dt);
+      lastSpeed = s;
+      if (i === M) endSpeed = s;
+    }
+    last = out.slice();
+  }
+  assert.ok(maxAcc < 700, `aceleração máx da câmara ${maxAcc.toFixed(0)} (antes ≈ 1700)`);
+  assert.ok(endSpeed < 0.05, "a câmara pára suavemente no estado final");
+});

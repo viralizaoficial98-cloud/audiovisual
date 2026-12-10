@@ -35,9 +35,10 @@ export function catmull(p0: number, p1: number, p2: number, p3: number, t: numbe
 export type Vec3 = [number, number, number];
 
 /**
- * Amostra uma sequência de keyframes {at, value[]} com interpolação Catmull-Rom.
- * O parâmetro local de cada segmento é suavizado (inOutSine) para que o movimento
- * de câmara abrande junto aos keyframes, como um operador de câmara real.
+ * Amostra uma sequência de keyframes {at, v[]} (parando com suavidade no primeiro e no último) com interpolação cúbica de Hermite monótona
+ * por eixo (Fritsch–Carlson, espaçamento não uniforme): a velocidade é contínua em todos os
+ * keyframes — sem os "arranques e paragens" de uma interpolação uniforme —, e a trajectória
+ * nunca ultrapassa os valores dos keyframes vizinhos (sem ondulações nem desvios).
  */
 export function sampleKeys<T extends number[]>(keys: Array<{ at: number; v: T }>, p: number, out: number[]): number[] {
   const n = keys.length;
@@ -45,13 +46,26 @@ export function sampleKeys<T extends number[]>(keys: Array<{ at: number; v: T }>
   if (p >= keys[n - 1].at) return copyInto(out, keys[n - 1].v);
   let i = 0;
   while (i < n - 2 && p > keys[i + 1].at) i++;
-  const k0 = keys[Math.max(0, i - 1)].v;
-  const k1 = keys[i].v;
-  const k2 = keys[i + 1].v;
-  const k3 = keys[Math.min(n - 1, i + 2)].v;
-  const raw = (p - keys[i].at) / (keys[i + 1].at - keys[i].at);
-  const t = lerp(raw, ease.inOutSine(raw), 0.55);
-  for (let d = 0; d < k1.length; d++) out[d] = catmull(k0[d], k1[d], k2[d], k3[d], t);
+  const a = keys[i];
+  const b = keys[i + 1];
+  const h = b.at - a.at;
+  const u = (p - a.at) / h;
+  const u2 = u * u;
+  const u3 = u2 * u;
+  const h00 = 2 * u3 - 3 * u2 + 1;
+  const h10 = u3 - 2 * u2 + u;
+  const h01 = -2 * u3 + 3 * u2;
+  const h11 = u3 - u2;
+  const prev = i > 0 ? keys[i - 1] : null;
+  const next = i + 2 < n ? keys[i + 2] : null;
+  for (let d = 0; d < a.v.length; d++) {
+    const dc = (b.v[d] - a.v[d]) / h;
+    const dp = prev ? (a.v[d] - prev.v[d]) / (a.at - prev.at) : 0;
+    const dn = next ? (next.v[d] - b.v[d]) / (next.at - b.at) : 0;
+    const ma = dp * dc <= 0 ? 0 : (2 * dp * dc) / (dp + dc);
+    const mb = dc * dn <= 0 ? 0 : (2 * dc * dn) / (dc + dn);
+    out[d] = h00 * a.v[d] + h10 * h * ma + h01 * b.v[d] + h11 * h * mb;
+  }
   return out;
 }
 

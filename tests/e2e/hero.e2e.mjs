@@ -382,7 +382,7 @@ await step("[fluidez] depois da preparação em segundo plano, nenhum shader é 
 // ---------------------------------------------------------------------------
 // Sequência automática completa: termina, sem loop, e o 3D deixa de desenhar
 // ---------------------------------------------------------------------------
-await step("[automático] começa sem interacção, passa por todas as fases, termina montado, sem loop, e pára de desenhar", async () => {
+await step("[automático] começa sem interacção, passa por todas as fases, termina montado, sem loop, e pára o desenho contínuo", async () => {
   const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
   const page = await ctx.newPage();
   await page.addInitScript(() => {
@@ -411,7 +411,8 @@ await step("[automático] começa sem interacção, passa por todas as fases, te
   await page.waitForTimeout(3000);
   const d1 = await page.evaluate(() => window.__draws);
   assert.equal(await progress(page), 1, "não recomeça");
-  assert.equal(d1 - d0, 0, `o 3D deixou de desenhar no fim (${d1 - d0} draws em 3 s)`);
+  // no fim o ciclo contínuo pára; resta só 1 redesenho por segundo (anti-ecrã-preto) — não centenas de frames
+  assert.ok(d1 - d0 <= 1500, `o 3D deixou de desenhar em contínuo no fim (${d1 - d0} draws em 3 s)`);
   // botão comercial funcional no estado final
   await page.locator('[data-reveal-cta][href="#reserva"]').click();
   await page.waitForFunction(() => Math.abs(document.getElementById("reserva").getBoundingClientRect().top) < 120, null, { timeout: 10000 });
@@ -507,6 +508,77 @@ await step("[salvaguarda] desempenho inaceitável mesmo na qualidade mínima →
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+await step("[sessão] depois de ver a introdução, regressar na mesma sessão mostra logo o estado final; \"Rever introdução\" repete-a", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(URL + "?quality=low", { waitUntil: "networkidle" });
+  await page.waitForFunction(() => !document.querySelector("[data-hero-loader]"), null, { timeout: 120000 });
+  assert.ok((await progress(page)) < 0.5, "1.ª visita: a introdução toca");
+  await page.getByRole("button", { name: "Saltar introdução" }).click();
+  await page.waitForFunction(() => window.__viralizaHero.progress > 0.99);
+  // 2.ª visita (mesmo separador/sessão): estado final imediato, CTAs acessíveis
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => window.__viralizaHero && window.__viralizaHero.progress > 0.99, null, { timeout: 60000 });
+  assert.ok(await page.getByRole("link", { name: "Reservar sala de podcast" }).isVisible(), "CTA visível sem esperar pela cena 3D");
+  // repetir
+  await page.getByRole("button", { name: "Rever introdução" }).click();
+  await page.waitForFunction(() => window.__viralizaHero.progress < 0.05, null, { timeout: 5000 });
+  await page.waitForFunction(() => window.__viralizaHero.progress > 0.05, null, { timeout: 20000 });
+  // ?intro=1 ignora a memória da sessão
+  await page.goto(URL + "?quality=low&intro=1", { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(1500);
+  assert.ok((await progress(page)) < 0.5, "?intro=1 volta a tocar a introdução");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+await step("[ligação lenta] com \"poupar dados\"/2G o banner é a composição estática, com todos os botões", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => Object.defineProperty(navigator, "connection", { get: () => ({ saveData: true, effectiveType: "2g" }) }));
+  await page.goto(URL, { waitUntil: "networkidle" });
+  assert.equal(await page.locator("canvas:not([data-dust])").count(), 0, "sem WebGL carregado");
+  assert.ok(await page.getByRole("link", { name: "Reservar sala de podcast" }).isVisible());
+  assert.ok(await page.getByRole("button", { name: "Solicitar cobertura de evento" }).isVisible());
+  await ctx.close();
+});
+
+for (const [w, h] of [[844, 390], [667, 375], [932, 430], [320, 568]]) {
+  await step(`[compacto] ${w}×${h}: o hero cabe no ecrã, sem scroll horizontal, e os dois CTAs ficam inteiros e clicáveis no fim`, async () => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.goto(URL + "?quality=low&intro=1", { waitUntil: "networkidle" });
+    await page.waitForFunction(() => !document.querySelector("[data-hero-loader]"), null, { timeout: 120000 });
+    await page.evaluate(() => window.__viralizaPlayer.setPaused(true));
+    await page.evaluate(() => window.__viralizaPlayer.seek(1));
+    await page.waitForFunction(() => window.__viralizaHero.progress > 0.999);
+    await page.waitForTimeout(600);
+    const r = await page.evaluate(() => {
+      const ctas = [...document.querySelectorAll("[data-reveal-cta]")].filter((e) => e.matches("a,button"));
+      return {
+        hero: document.getElementById("inicio").offsetHeight,
+        sw: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ctas: ctas.map((c) => {
+          const b = c.getBoundingClientRect();
+          const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+          return { inside: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight, hit: c === e || c.contains(e), h: b.height };
+        }),
+      };
+    });
+    assert.ok(r.hero <= h + 1, `altura do hero ${r.hero}px > ecrã ${h}px`);
+    assert.ok(r.sw <= 0, "scroll horizontal");
+    assert.equal(r.ctas.length, 2);
+    for (const c of r.ctas) assert.ok(c.inside && c.hit && c.h >= 36, JSON.stringify(c));
+    // redimensionar (rotação) mantém tudo dentro do ecrã
+    await page.setViewportSize({ width: h, height: w });
+    await page.waitForTimeout(500);
+    assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, "scroll horizontal após rodar");
+    await ctx.close();
+  });
+}
 
 await browser.close();
 

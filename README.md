@@ -12,6 +12,10 @@ npm test             # testes unitários (preços, mensagens, validações, time
 npm run test:e2e     # testes no browser (precisa do servidor a correr)
 ```
 
+> **Optimização responsiva do hero** (layouts por largura+altura, zonas de segurança do texto, introdução por sessão, matriz de testes determinística): ver [`docs/OTIMIZACAO-HERO.md`](docs/OTIMIZACAO-HERO.md). `node tests/e2e/matrix.mjs` gera capturas congeladas em 17 resoluções e verifica cortes, CTAs e scroll horizontal.
+
+> **Fase 2** (estabilidade, desempenho, níveis de qualidade, auditoria 3D): ver [`docs/FASE2-RELATORIO.md`](docs/FASE2-RELATORIO.md), [`docs/BRANCHES.md`](docs/BRANCHES.md), [`docs/MODELOS-3D.md`](docs/MODELOS-3D.md), [`docs/INVENTARIO-3D.md`](docs/INVENTARIO-3D.md) e [`docs/COMPATIBILIDADE.md`](docs/COMPATIBILIDADE.md). **Fase 3** (ritmo e câmara mais suaves, menos sombras): [`docs/FASE3-ANIMACAO.md`](docs/FASE3-ANIMACAO.md). **Fase 4** (animação leve: batching, sem sombras dinâmicas, sem ecrã escuro): [`docs/FASE4-LEVE.md`](docs/FASE4-LEVE.md).
+
 ## Como funciona a animação
 
 ### Introdução: montagem magnética da câmara (3D real)

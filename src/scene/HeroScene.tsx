@@ -20,6 +20,7 @@ import {
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import type { QualityTier } from "@/lib/quality";
+import { StaticBatcher, DETAIL_MIN_RADIUS, cullDetail } from "./parts/StaticBatcher";
 import { heroState, onHeroProgress } from "@/animation/heroState";
 import { AnimationDriver, useDriver } from "./parts/driver";
 import { SceneAssetsProvider } from "./context";
@@ -37,14 +38,23 @@ type Props = {
   onReady?: () => void;
   /** A animação não é aceitável neste aparelho mesmo na qualidade mínima. */
   onUnacceptable?: () => void;
+  /** Mesmo na resolução mínima do nível actual ainda está lenta: pede o nível abaixo (uma vez). */
+  onDowngrade?: () => void;
+  /** O contexto WebGL perdeu-se e não voltou a tempo → composição estática. */
+  onContextFailed?: () => void;
+  /** O contexto WebGL foi recuperado: a cena tem de ser recriada (texturas/ambiente perdidos). */
+  onContextRestored?: () => void;
 };
 
 /** Limites da resolução de renderização (devicePixelRatio) por nível de qualidade. */
 const DPR: Record<QualityTier, [number, number]> = {
-  high: [1, 1.75],
-  medium: [0.85, 1.4],
-  low: [0.7, 1.1],
+  ultra: [1, 1.75],
+  high: [0.85, 1.25],
+  medium: [0.75, 1.1],
+  low: [0.6, 1],
 };
+/** Orçamento de píxeis do canvas (Mpx) por nível: em ecrãs grandes/4K a resolução desce. */
+const PIXEL_BUDGET: Record<QualityTier, number> = { ultra: 4, high: 2.4, medium: 1.6, low: 0.9 };
 
 /**
  * Carregamento progressivo da cena (as fases aprovadas não mudam):
@@ -65,6 +75,9 @@ export default function HeroScene({
   active,
   onReady,
   onUnacceptable,
+  onDowngrade,
+  onContextFailed,
+  onContextRestored,
 }: Props) {
   // Telemóveis/tablets: desenha só quando a animação muda (≤ 30 fps; ≤ 15 fps enquanto o
   // utilizador faz scroll), sem pós-processamento e com resolução ≤ 1.25× — o GPU fica
@@ -74,11 +87,28 @@ export default function HeroScene({
       typeof window !== "undefined" &&
       window.matchMedia("(pointer: coarse)").matches,
   );
-  const post = tier !== "low" && !touch;
-  const dprRange = useMemo<[number, number]>(
-    () => (touch ? [DPR[tier][0], Math.min(DPR[tier][1], 1.25)] : DPR[tier]),
-    [tier, touch],
-  );
+  // pós-processamento (bloom + vinheta) só em computadores de nível alto: o resto desenha directo
+  const post = (tier === "high" || tier === "ultra") && !touch;
+  // área do ecrã (CSS px): o orçamento de píxeis limita o DPR máximo (4K sem custo de 4K)
+  const [area, setArea] = useState(() => (typeof window === "undefined" ? 1e6 : window.innerWidth * window.innerHeight));
+  useEffect(() => {
+    let t = 0;
+    const on = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(() => setArea(window.innerWidth * window.innerHeight), 200);
+    };
+    window.addEventListener("resize", on);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("resize", on);
+    };
+  }, []);
+  const dprRange = useMemo<[number, number]>(() => {
+    const [lo, hi] = touch ? [DPR[tier][0], Math.min(DPR[tier][1], 1.1)] : DPR[tier];
+    const cap = Math.sqrt((PIXEL_BUDGET[tier] * 1e6) / Math.max(1, area));
+    const max = Math.max(0.5, Math.min(hi, +cap.toFixed(2)));
+    return [Math.min(lo, max), max];
+  }, [tier, touch, area]);
   const [stage, setStage] = useState(0);
   const [mounted, setMounted] = useState(-1);
   const requestStage = useCallback(
@@ -102,6 +132,7 @@ export default function HeroScene({
             <Floor />
             <Atmosphere />
             <CinemaCamera />
+            <StaticBatcher />
             <Mounted stage={0} onMounted={setMounted} />
             {stage >= 1 && (
               <Suspense fallback={null}>
@@ -125,7 +156,7 @@ export default function HeroScene({
         </Suspense>
         {post && (
           <EffectComposer
-            multisampling={tier === "high" ? 4 : 0}
+            multisampling={tier === "ultra" ? 2 : 0}
             enableNormalPass={false}
           >
             <Bloom
@@ -148,7 +179,7 @@ export default function HeroScene({
     <Canvas
       frameloop={!active ? "never" : "demand"}
       dpr={dprRange[1]}
-      shadows={tier === "high" ? "soft" : false}
+      shadows={tier === "ultra" ? "soft" : false}
       camera={{ fov: 38, near: 0.03, far: 80, position: [2.2, 1.64, 3.9] }}
       gl={{
         antialias: !post,
@@ -156,7 +187,7 @@ export default function HeroScene({
         alpha: false,
         stencil: false,
       }}
-      onCreated={({ gl, scene }) => {
+      onCreated={({ gl, scene, camera }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
         // diagnóstico de desempenho (?perf): expõe o renderer para medir draw calls/programas
@@ -164,6 +195,7 @@ export default function HeroScene({
           (window as unknown as { __viralizaGL?: unknown }).__viralizaGL = {
             gl,
             scene,
+            camera,
           };
       }}
       aria-hidden
@@ -172,7 +204,9 @@ export default function HeroScene({
         range={dprRange}
         touch={touch}
         onUnacceptable={onUnacceptable}
+        onDowngrade={onDowngrade}
       />
+      <ContextGuard onFailed={onContextFailed} onRestored={onContextRestored} />
       {content}
       {active && <OnDemandInvalidator touch={touch} />}
     </Canvas>
@@ -192,11 +226,19 @@ function Mounted({
   onMounted: (s: number) => void;
 }) {
   const driver = useDriver();
+  const scene = useThree((s) => s.scene);
   useEffect(() => {
+    // estúdio completo montado: corta o pormenor minúsculo (parafusos, botões, cabos) do kit e do
+    // estúdio nos níveis mais baixos — medido com a cena no estado final
+    if (stage === 2 && driver && DETAIL_MIN_RADIUS[driver.tier] > 0) {
+      driver.applyAt(1);
+      scene.updateMatrixWorld(true);
+      cullDetail(scene, driver.tier);
+    }
     // as peças acabadas de montar ficam já no estado do scroll actual
     driver?.applyAt(heroState.progress);
     onMounted(stage);
-  }, [driver, stage, onMounted]);
+  }, [driver, stage, onMounted, scene]);
   return null;
 }
 
@@ -599,11 +641,14 @@ function AdaptiveResolution({
   range: [min, max],
   touch,
   onUnacceptable,
+  onDowngrade,
 }: {
   range: [number, number];
   touch: boolean;
   /** Mesmo na resolução mínima a animação não é aceitável (< ~8 fps) → composição estática. */
   onUnacceptable?: () => void;
+  /** Resolução mínima e ainda acima do orçamento em duas janelas seguidas → nível abaixo. */
+  onDowngrade?: () => void;
 }) {
   const setDpr = useThree((s) => s.setDpr);
   const st = useRef({
@@ -616,10 +661,18 @@ function AdaptiveResolution({
     ups: 0,
     cooldown: 0,
     badWindows: 0,
+    slowWindows: 0,
     gaveUp: false,
   });
   // orçamento por frame: ~50 fps no desktop, ~36 fps em telemóveis
   const budget = touch ? 1 / 36 : 1 / 50;
+
+  // o limite máximo mudou (ecrã redimensionado/orçamento de píxeis): ajusta já
+  useEffect(() => {
+    const s = st.current;
+    s.cur = Math.min(Math.max(s.cur, min), max);
+    setDpr(s.cur);
+  }, [min, max, setDpr]);
 
   // a sequência é automática (o progresso muda sempre durante a reprodução): as mudanças de
   // resolução são aplicadas quando o UTILIZADOR não está a fazer scroll da página
@@ -653,6 +706,14 @@ function AdaptiveResolution({
           s.pending = Math.min(max, +(s.cur + 0.15).toFixed(2));
         // já na resolução mínima e ainda < ~8 fps em duas janelas seguidas → inaceitável
         s.badWindows = s.cur <= min && typical > 0.125 ? s.badWindows + 1 : 0;
+        // resolução mínima e ainda acima do orçamento (mas aceitável) em duas janelas seguidas →
+        // desce UM nível (nunca sobe: sem oscilações). O pedido repete-se no máximo duas vezes.
+        s.slowWindows = s.cur <= min && typical > budget * 1.3 ? s.slowWindows + 1 : 0;
+        if (s.slowWindows >= 2 && onDowngrade) {
+          s.slowWindows = 0;
+          s.cooldown = now + 4000;
+          onDowngrade();
+        }
         if (s.badWindows >= 2 && !s.gaveUp && onUnacceptable) {
           s.gaveUp = true;
           onUnacceptable();
@@ -700,11 +761,26 @@ function OnDemandInvalidator({ touch }: { touch: boolean }) {
       finishedAt ||= now;
       return now - finishedAt > 1200 && now - lastPointer > 1500;
     };
+    // Com a sequência terminada o ciclo completo pára, MAS o último frame é redesenhado a cada
+    // segundo (um frame é ~nada): se o navegador descartar/limpar o buffer do canvas (pressão
+    // de memória da GPU, redimensionamento, separador em segundo plano), o ecrã não fica preto.
+    let hb = 0;
+    const startHeartbeat = () => {
+      if (hb) return;
+      invalidate();
+      hb = window.setInterval(invalidate, 1000);
+    };
+    const stopHeartbeat = () => {
+      window.clearInterval(hb);
+      hb = 0;
+    };
     const loop = (now: number) => {
       if (idle(now)) {
         raf = 0;
+        startHeartbeat();
         return;
       }
+      stopHeartbeat();
       raf = requestAnimationFrame(loop);
       const gap = now - lastScroll < 150 ? whileScrolling : base;
       if (now - last < gap - 1) return;
@@ -712,8 +788,19 @@ function OnDemandInvalidator({ touch }: { touch: boolean }) {
       invalidate();
     };
     const wake = () => {
+      stopHeartbeat();
       if (!raf) raf = requestAnimationFrame(loop);
     };
+    // qualquer evento que possa ter limpado o canvas → redesenha já
+    const redraw = () => {
+      invalidate();
+      requestAnimationFrame(invalidate);
+    };
+    const onVisible = () => !document.hidden && redraw();
+    window.addEventListener("resize", redraw);
+    window.addEventListener("pageshow", redraw);
+    window.addEventListener("focus", redraw);
+    document.addEventListener("visibilitychange", onVisible);
     const onScroll = () => (lastScroll = performance.now());
     const onPointer = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -726,10 +813,52 @@ function OnDemandInvalidator({ touch }: { touch: boolean }) {
     window.addEventListener("pointermove", onPointer, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
+      stopHeartbeat();
+      window.removeEventListener("resize", redraw);
+      window.removeEventListener("pageshow", redraw);
+      window.removeEventListener("focus", redraw);
+      document.removeEventListener("visibilitychange", onVisible);
       off();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointer);
     };
   }, [invalidate, touch]);
+  return null;
+}
+
+
+/**
+ * Perda e recuperação do contexto WebGL (ex.: GPU reiniciada, pouca memória, separador em
+ * segundo plano durante muito tempo). Sem isto o canvas ficava preto para sempre.
+ *  - "lost": impede o comportamento por omissão (assim o navegador pode restaurar) e espera;
+ *  - "restored": o three.js reinicializa o estado, mas texturas geradas, mapa de ambiente e
+ *    alvos de render perdem-se → pede a recriação da cena (a sequência continua no tempo);
+ *  - se não voltar em 4 s → composição estática (o site continua totalmente utilizável).
+ */
+function ContextGuard({ onFailed, onRestored }: { onFailed?: () => void; onRestored?: () => void }) {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    const el = gl.domElement;
+    let timer = 0;
+    const lost = (e: Event) => {
+      e.preventDefault();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => onFailed?.(), 1200);
+    };
+    // contexto de volta: as texturas/alvos de render perderam-se e reconstruí-los deixaria o
+    // ecrã preto durante segundos → passa de imediato à composição estática (transição suave)
+    const restored = () => {
+      window.clearTimeout(timer);
+      heroState.prepared = -1;
+      (onRestored ?? onFailed)?.();
+    };
+    el.addEventListener("webglcontextlost", lost);
+    el.addEventListener("webglcontextrestored", restored);
+    return () => {
+      window.clearTimeout(timer);
+      el.removeEventListener("webglcontextlost", lost);
+      el.removeEventListener("webglcontextrestored", restored);
+    };
+  }, [gl, onFailed, onRestored]);
   return null;
 }
