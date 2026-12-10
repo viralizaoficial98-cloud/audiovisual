@@ -1,0 +1,2 @@
+antes  vel máx 49.76 u= 0.580 acel máx 1701.2 u= 0.583
+depois vel máx 22.45 u= 0.359 acel máx 328.4 u= 0.366
