@@ -196,6 +196,9 @@ export default function HeroScene({
  *  renderizar — e cada re-render recriaria o mapa de ambiente sem libertar o anterior. */
 const StableLighting = memo(SceneLighting);
 
+/** Raio mínimo (m, no estúdio completo) para uma peça continuar a projectar sombra. */
+const SHADOW_MIN_RADIUS = 0.05;
+
 /** Marca um estágio como montado (o Suspense do estágio resolveu e as peças existem). */
 function Mounted({
   stage,
@@ -205,11 +208,30 @@ function Mounted({
   onMounted: (s: number) => void;
 }) {
   const driver = useDriver();
+  const scene = useThree((s) => s.scene);
+  const gl = useThree((s) => s.gl);
   useEffect(() => {
+    // estúdio completo montado: tira da passagem de sombras as peças minúsculas (parafusos,
+    // botões, cabos…), cuja sombra é invisível no mapa de sombras — menos draw calls por frame
+    if (stage === 2 && gl.shadowMap.enabled && driver) {
+      driver.applyAt(1);
+      scene.updateMatrixWorld(true);
+      const sc = new THREE.Vector3();
+      const pos = new THREE.Vector3();
+      const rot = new THREE.Quaternion();
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh || !m.castShadow || (m as THREE.InstancedMesh).isInstancedMesh) return;
+        const g = m.geometry;
+        if (!g.boundingSphere) g.computeBoundingSphere();
+        m.matrixWorld.decompose(pos, rot, sc);
+        if (g.boundingSphere && g.boundingSphere.radius * Math.max(sc.x, sc.y, sc.z) < SHADOW_MIN_RADIUS) m.castShadow = false;
+      });
+    }
     // as peças acabadas de montar ficam já no estado do scroll actual
     driver?.applyAt(heroState.progress);
     onMounted(stage);
-  }, [driver, stage, onMounted]);
+  }, [driver, stage, onMounted, scene, gl]);
   return null;
 }
 

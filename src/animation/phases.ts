@@ -137,18 +137,54 @@ const KNOTS: Array<[number, number]> = [
   [1, 1], // banner final: ~114vh
 ];
 
-function piecewise(t: number, from: 0 | 1, to: 0 | 1) {
+/**
+ * Interpolação monótona cúbica (Fritsch–Carlson) pelos troços: o ritmo da sequência muda de
+ * forma contínua entre fases (sem "trancos" de velocidade nas fronteiras) e continua monótona,
+ * passando exactamente pelos pontos de controlo (as janelas de cada fase não se deslocam).
+ */
+function slopes() {
+  const n = KNOTS.length;
+  const d: number[] = [];
+  for (let i = 0; i < n - 1; i++) d.push((KNOTS[i + 1][1] - KNOTS[i][1]) / (KNOTS[i + 1][0] - KNOTS[i][0]));
+  const m: number[] = new Array(n).fill(0);
+  m[0] = d[0];
+  m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]);
+  return m;
+}
+const SLOPES = slopes();
+
+function forward(t: number) {
   const c = t < 0 ? 0 : t > 1 ? 1 : t;
   for (let i = 1; i < KNOTS.length; i++) {
     const a = KNOTS[i - 1];
     const b = KNOTS[i];
-    if (c <= b[from]) return a[to] + ((c - a[from]) / (b[from] - a[from])) * (b[to] - a[to]);
+    if (c <= b[0]) {
+      const h = b[0] - a[0];
+      const u = (c - a[0]) / h;
+      const u2 = u * u;
+      const u3 = u2 * u;
+      return (2 * u3 - 3 * u2 + 1) * a[1] + (u3 - 2 * u2 + u) * h * SLOPES[i - 1] + (-2 * u3 + 3 * u2) * b[1] + (u3 - u2) * h * SLOPES[i];
+    }
   }
   return 1;
 }
 
-export const scrollToScene = (t: number) => piecewise(t, 0, 1);
-export const sceneToScroll = (p: number) => piecewise(p, 1, 0);
+/** Inverso exacto (a função é monótona): bisecção. */
+function inverse(p: number) {
+  const c = p < 0 ? 0 : p > 1 ? 1 : p;
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    if (forward(mid) < c) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+export const scrollToScene = (t: number) => forward(t);
+export const sceneToScroll = (p: number) => inverse(p);
 
 /**
  * A sequência é reproduzida no TEMPO (não pelo scroll): as mesmas proporções entre fases,
