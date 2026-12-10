@@ -8,7 +8,7 @@ import { detectTier, detectWebGL, isSlowConnection, isTierForced, isWeakDevice, 
 import { SceneBoundary } from "./SceneBoundary";
 import { HeroOverlay } from "./HeroOverlay";
 import { HeroLoader, HeroPoster } from "./HeroLoader";
-import { ImageSequenceFallback, StaticHero } from "./HeroFallback";
+import { ImageSequenceFallback, StaticFade, StaticHero } from "./HeroFallback";
 import { GoldParticles } from "./GoldParticles";
 
 // o motor 3D (three.js + cena) é um chunk à parte, carregado em segundo plano
@@ -186,27 +186,32 @@ export function CinematicHero() {
   }, []);
 
   const onReady = useCallback(() => setReady(true), []);
-  // nível de qualidade: só desce (uma vez de cada vez) e fica registado para a sessão
-  const downgrades = useRef(0);
+  // Falha/lentidão do 3D (erro, contexto perdido, aparelho que não aguenta): transição suave para a
+  // composição final estática — a imagem aparece por cima da cena (fade) e só depois a cena sai.
+  // Nunca há ecrã preto: o último frame (ou a própria imagem) está sempre visível.
+  const [fading, setFading] = useState(false);
+  const fadingRef = useRef(false);
+  const toStatic = useCallback(() => {
+    if (fadingRef.current) return;
+    fadingRef.current = true;
+    setFading(true);
+    player.current?.skip(); // textos no estado final
+    window.setTimeout(() => setMode("static"), 900);
+  }, []);
+  // nível de qualidade: nunca muda a meio da sequência (recompilar shaders congelava a animação);
+  // se mesmo à resolução mínima o ritmo não chega, vai para a composição estática e fica
+  // registado para a sessão (as visitas seguintes começam num nível mais baixo)
   const onDowngrade = useCallback(() => {
-    if (isTierForced() || downgrades.current >= 2) return;
-    downgrades.current++;
-    setTier((t) => {
-      const n = lowerTier(t);
-      if (n !== t) rememberTierCap(n);
-      return n;
-    });
-  }, []);
-  // falha do motor gráfico (erro, contexto perdido sem recuperação) → composição estática
-  const onSceneFailure = useCallback(() => setMode("static"), []);
-  // contexto recuperado: recria a cena (a sequência continua; as fases voltam a ser preparadas)
-  const [sceneKey, setSceneKey] = useState(0);
-  const onContextRestored = useCallback(() => setSceneKey((k) => k + 1), []);
-  // salvaguarda: se mesmo na qualidade mínima a animação não for aceitável, mostra a
-  // composição final estática (não se aplica com ?quality forçado — diagnóstico e testes)
+    if (isTierForced()) return;
+    rememberTierCap(lowerTier(tier));
+    toStatic();
+  }, [tier, toStatic]);
+  const onSceneFailure = toStatic;
+  const [sceneKey] = useState(0);
+  const onContextRestored = toStatic;
   const onUnacceptable = useCallback(() => {
-    if (!isTierForced()) setMode("static");
-  }, []);
+    if (!isTierForced()) toStatic();
+  }, [toStatic]);
 
   return (
     <>
@@ -220,7 +225,7 @@ export function CinematicHero() {
         <div className="pointer-events-none absolute inset-0" aria-hidden>
           {mode === "webgl" && (
             <SceneBoundary onError={onSceneFailure}>
-              <HeroScene key={sceneKey} tier={tier} active={active} onReady={onReady} onUnacceptable={onUnacceptable} onDowngrade={onDowngrade} onContextFailed={onSceneFailure} onContextRestored={onContextRestored} />
+              <HeroScene key={sceneKey} tier={tier} active={active && !fading} onReady={onReady} onUnacceptable={onUnacceptable} onDowngrade={onDowngrade} onContextFailed={onSceneFailure} onContextRestored={onContextRestored} />
             </SceneBoundary>
           )}
           {mode === "fallback" && <ImageSequenceFallback />}
@@ -228,6 +233,7 @@ export function CinematicHero() {
         {/* 1.º ecrã imediato (render da própria cena em p = 0), POR CIMA do canvas enquanto
             este prepara os shaders — desvanece quando o primeiro frame 3D real foi desenhado */}
         {mode !== "fallback" && <HeroPoster hidden={ready} />}
+        {fading && <StaticFade />}
         {/* partículas douradas em primeiro plano durante a montagem magnética */}
         {mode === "webgl" && <GoldParticles tier={tier} />}
         {mode === "webgl" && <div aria-hidden className={`pointer-events-none absolute inset-0 z-[5] bg-ink transition-opacity duration-1000 ${curtain ? "opacity-100" : "opacity-0"}`} />}

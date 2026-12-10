@@ -1,6 +1,5 @@
 "use client";
 
-import { tierAtLeast } from "@/lib/quality";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
@@ -79,7 +78,7 @@ export function SceneLighting() {
         distance={8}
         intensity={34}
         color="#fff4e2"
-        castShadow={tierAtLeast(tier, "high")}
+        castShadow={tier === "ultra"}
         shadow-mapSize={tier === "ultra" ? [2048, 2048] : [1024, 1024]}
         shadow-bias={-0.0003}
         shadow-normalBias={0.015}
@@ -105,7 +104,7 @@ export function Floor() {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
       <planeGeometry args={[60, 60]} />
-      {tierAtLeast(tier, "high") ? (
+      {tier === "ultra" ? (
         <MeshReflectorMaterial
           blur={[400, 120]}
           resolution={tier === "ultra" ? 1024 : 512}
