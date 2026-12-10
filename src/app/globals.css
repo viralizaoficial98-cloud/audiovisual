@@ -528,3 +528,8 @@ body {
 html[data-hero="static"] [data-hero-static-ssr] { display: flex; }
 html[data-hero="static"] [data-hero-dynamic] { display: none; }
 .hero-ov[data-pending="true"] { opacity: 0; }
+
+/* transição suave para a composição estática quando o 3D não consegue manter a reprodução */
+@keyframes heroFadeIn { from { opacity: 0 } to { opacity: 1 } }
+.hero-fade-in { animation: heroFadeIn 0.8s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .hero-fade-in { animation-duration: 0.01s; } }

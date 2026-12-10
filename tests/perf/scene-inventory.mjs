@@ -27,7 +27,7 @@ for (const tier of TIERS) {
   for (const p of POINTS) {
     await page.evaluate((p) => window.__viralizaPlayer.seek(window.__viralizaMap.sceneToScroll(p)), p);
     await page.waitForFunction((p) => Math.abs(window.__viralizaHero.progress - p) < 0.002, p, { timeout: 30000 });
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(+(process.env.SETTLE || 1200));
     rows.push({ p, ...(await page.evaluate(inventory)) });
   }
   result[tier] = { points: rows, errors };

@@ -108,9 +108,6 @@ export function detectTier(): QualityTier {
   return cap && !tierAtLeast(cap, t) ? cap : t;
 }
 
-/** GPUs dedicadas de gama alta / Apple Silicon (o Safari esconde o nome: "Apple GPU"). */
-const STRONG_GPU_RE = /nvidia|geforce|rtx|gtx|radeon (rx|pro)|apple m\d|apple gpu/i;
-
 function baseTier(): QualityTier {
   const d = device();
   // renderização por software (sem GPU real): só o essencial
@@ -123,8 +120,8 @@ function baseTier(): QualityTier {
   // computadores convencionais: GPU integrada (Intel HD/UHD/Iris, APUs AMD "Radeon Graphics",
   // ARM) ou 4 núcleos → qualidade equilibrada (pós-processamento sim, sombras não).
   if (d.cores <= 4 || /intel(?!.*\barc\b)|radeon\(tm\) graphics|radeon graphics|vega \d+ graphics|mali|adreno|powervr/i.test(gpuName)) return "medium";
-  // GPU capaz + CPU/memória folgados → ultra; restantes computadores bons → high
-  if (d.cores >= 8 && d.memory >= 8 && STRONG_GPU_RE.test(gpuName)) return "ultra";
+  // computadores bons → high (sem sombras dinâmicas nem reflexo no chão: a fluidez vem primeiro).
+  // "ultra" (sombras suaves, reflexo, MSAA) só existe se for pedido com ?quality=ultra.
   return "high";
 }
 

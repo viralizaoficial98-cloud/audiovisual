@@ -89,3 +89,13 @@ export function StaticHero({ ssr = false }: { ssr?: boolean }) {
     </section>
   );
 }
+
+/** Imagem final por cima da cena 3D, com fade — transição suave para a composição estática. */
+export function StaticFade() {
+  return (
+    <div aria-hidden className="hero-fade-in pointer-events-none absolute inset-0 z-[4]">
+      <Image src="/images/estudio-podcast.webp" alt="" fill sizes="100vw" className="object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/10" />
+    </div>
+  );
+}
