@@ -65,3 +65,14 @@ Os sete serviços estão numa única linha, num carrossel infinito e automático
 - **Interacção**: deslizar (toque/rato) sem seguir a ligação por engano; ←/→ com o foco no carrossel; Tab mantém o cartão focado visível.
 - **Hero 3D**: não foi tocado; o carrossel só corre quando visível.
 - Testes: `tests/e2e/carousel.e2e.mjs` (16) e `tests/e2e/carousel-matrix.mjs` (17 resoluções); capturas em `docs/evidencias/carrossel/`.
+
+## Galeria Accordion em `/portfolio`
+
+Componente reutilizável `src/components/ui/AccordionGallery.tsx` (GSAP já existente, sem novas dependências), dados em `src/content/portfolioGallery.ts`.
+
+- Linha horizontal (≥768 px), coluna abaixo; painel activo por defeito = índice 2, `expandRatio` 0.52, `gap` 10, `radius` 16, `height` 460.
+- Hover (rato) expande; toque/teclado: foco, setas, Home/End; clicar no painel já activo abre a lightbox (Esc, ←/→, foco preso e restituído).
+- Inactivos em escala de cinzentos; activo a cor, gradiente `#0b0b0c`, barra `#FCBE09`, parallax 0.5 e inclinação 3D até 8° (só rato, só painel activo).
+- `prefers-reduced-motion`: sem animações nem efeitos; carregamento diferido das imagens.
+- **Imagens:** o projecto não tem fotografias de trabalhos reais. As 7 categorias usam renders conceptuais existentes no repositório, assinaladas como «Visualização conceptual» e a página indica que não são projectos realizados. Substituir por fotos reais em `portfolioGallery.ts` quando disponíveis.
+- Testes: `node tests/e2e/gallery.e2e.mjs [url] [dir-capturas]` (27 testes, incl. 17 resoluções). Capturas em `docs/evidencias/galeria/`.
