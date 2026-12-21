@@ -167,7 +167,7 @@ export function KitLights() {
       <pointLight ref={sweep} color="#ffc84a" distance={1.8} decay={2} intensity={0} />
       {spot(spotL, pos.ledL, 0.62)}
       {spot(spotR, pos.ledR, 0.62)}
-      {spot(spotS, pos.softbox, 0.75, tier === "high")}
+      {spot(spotS, pos.softbox, 0.75, tier === "ultra")}
     </group>
   );
 }

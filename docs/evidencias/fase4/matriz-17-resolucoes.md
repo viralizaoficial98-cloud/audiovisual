@@ -1,0 +1,19 @@
+| Browser | Viewport | Resultado | Problemas |
+|---|---|---|---|
+| chromium | 320x568 | ✔ | — |
+| chromium | 360x640 | ✔ | — |
+| chromium | 390x844 | ✔ | — |
+| chromium | 430x932 | ✔ | — |
+| chromium | 667x375 | ✔ | — |
+| chromium | 844x390 | ✔ | — |
+| chromium | 932x430 | ✔ | — |
+| chromium | 768x1024 | ✔ | — |
+| chromium | 1024x768 | ✔ | — |
+| chromium | 1024x600 | ✔ | — |
+| chromium | 1366x600 | ✔ | — |
+| chromium | 1366x768 | ✔ | — |
+| chromium | 1440x900 | ✔ | — |
+| chromium | 1920x1080 | ✔ | — |
+| chromium | 2560x1080 | ✔ | — |
+| chromium | 2560x1440 | ✔ | — |
+| chromium | 3840x2160 | ✔ | — |

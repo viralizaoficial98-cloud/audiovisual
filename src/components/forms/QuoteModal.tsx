@@ -54,7 +54,7 @@ export function QuoteModal() {
   useEffect(() => {
     if (!req) return;
     document.body.style.overflow = "hidden";
-    requestAnimationFrame(() => dialog.current?.querySelector<HTMLElement>("input,select,textarea")?.focus());
+    requestAnimationFrame(() => dialog.current?.querySelector<HTMLElement>("input,button[role=combobox],textarea")?.focus());
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
       if (e.key === "Tab" && dialog.current) {
@@ -144,8 +144,8 @@ export function QuoteModal() {
           <TextField label="Empresa" name="company" optional autoComplete="organization" value={d.company} onChange={(e) => set("company", e.target.value)} />
           <TextField label="Telefone / WhatsApp" name="phone" type="tel" autoComplete="tel" value={d.phone} onChange={(e) => set("phone", e.target.value)} error={errors.phone} />
           <TextField label="E-mail" name="email" type="email" optional autoComplete="email" value={d.email} onChange={(e) => set("email", e.target.value)} error={errors.email} />
-          <SelectField label="Serviço" name="service" options={services.map((s) => s.title)} placeholder="Seleccione…" value={d.service} onChange={(e) => set("service", e.target.value)} error={errors.service} className="sm:col-span-2" />
-          {isEvent && <SelectField label="Tipo de evento" name="eventType" optional options={eventTypes} placeholder="Seleccione…" value={d.eventType} onChange={(e) => set("eventType", e.target.value)} />}
+          <SelectField label="Serviço" name="service" options={services.map((s) => s.title)} placeholder="Seleccione…" value={d.service} onChange={(v) => set("service", v)} error={errors.service} className="sm:col-span-2" />
+          {isEvent && <SelectField label="Tipo de evento" name="eventType" optional options={eventTypes} placeholder="Seleccione…" value={d.eventType} onChange={(v) => set("eventType", v)} />}
           <TextField label="Data" name="date" type="date" optional min={todayIso()} value={d.date} onChange={(e) => set("date", e.target.value)} />
           <TextField label="Local" name="location" optional placeholder="Ex.: Luanda, Talatona" value={d.location} onChange={(e) => set("location", e.target.value)} className={isEvent ? "" : "sm:col-span-1"} />
           {isEvent && <TextField label="Participantes previstos" name="guests" optional inputMode="numeric" value={d.guests} onChange={(e) => set("guests", e.target.value)} />}

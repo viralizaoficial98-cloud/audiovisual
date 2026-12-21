@@ -61,10 +61,6 @@ export function buildHeroTimeline(stage: HTMLElement) {
   phaseIn(tl, stage, "studio", T.studio.in);
   phaseOut(tl, stage, "studio", T.studio.out);
 
-  // o selo "deslize para descobrir" fica visível durante a montagem (convida a explorar a
-  // página) e sai quando a revelação começa, para não tapar os botões
-  tl.to(q(stage, "[data-scroll-hint]"), { autoAlpha: 0, y: 20, duration: 0.03 }, S(T.reveal.in[0] - 0.04));
-
   // Fase 5 — revelação: escurecimento para legibilidade, título, subtítulo e botões
   tl.fromTo(q(stage, "[data-reveal-shade]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, S(T.reveal.in[0] - 0.02));
   phaseIn(tl, stage, "reveal", T.reveal.in);

@@ -26,33 +26,6 @@ export function todayIso(today = new Date()) {
   return `${today.getFullYear()}-${p(today.getMonth() + 1)}-${p(today.getDate())}`;
 }
 
-export type BookingData = {
-  name: string;
-  company: string;
-  phone: string;
-  email: string;
-  date: string;
-  time: string;
-  hours: number;
-  type: string;
-  participants: number;
-  notes: string;
-};
-
-export function validateBooking(d: BookingData, maxHours = 12): Errors<keyof BookingData> {
-  const e: Errors<keyof BookingData> = {};
-  if (d.name.trim().length < 3) e.name = "Indique o seu nome completo.";
-  if (!isPhone(d.phone)) e.phone = "Indique um número de telefone/WhatsApp válido.";
-  if (d.email.trim() && !isEmail(d.email)) e.email = "O e-mail não parece válido.";
-  if (!d.date) e.date = "Escolha a data pretendida.";
-  else if (!isFutureOrToday(d.date)) e.date = "A data não pode estar no passado.";
-  if (!/^\d{2}:\d{2}$/.test(d.time)) e.time = "Escolha a hora pretendida.";
-  if (!Number.isInteger(d.hours) || d.hours < 1 || d.hours > maxHours) e.hours = `Entre 1 e ${maxHours} horas.`;
-  if (!d.type) e.type = "Escolha o tipo de gravação.";
-  if (!Number.isInteger(d.participants) || d.participants < 1 || d.participants > 20) e.participants = "Entre 1 e 20 participantes.";
-  return e;
-}
-
 export type ContactData = { name: string; email: string; phone: string; subject: string; message: string };
 
 export function validateContact(d: ContactData): Errors<keyof ContactData> {

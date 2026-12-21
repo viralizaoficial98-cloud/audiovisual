@@ -9,7 +9,12 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "test": "tsx --test tests/unit.test.ts",
-    "test:e2e": "node tests/e2e/hero.e2e.mjs"
+    "test:e2e": "node tests/e2e/hero.e2e.mjs",
+    "test:robust": "node tests/e2e/robustness.e2e.mjs",
+    "test:matrix": "node tests/e2e/matrix.mjs",
+    "perf:lighthouse": "node scripts/lighthouse-median.mjs",
+    "perf:inventory": "node tests/perf/scene-inventory.mjs",
+    "check:glb": "node scripts/check-glb.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

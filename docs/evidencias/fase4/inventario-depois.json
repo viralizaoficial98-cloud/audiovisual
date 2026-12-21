@@ -1,0 +1,2042 @@
+{
+ "low": {
+  "points": [
+   {
+    "p": 0.05,
+    "render": {
+     "calls": 68,
+     "triangles": 17966,
+     "points": 80,
+     "lines": 0
+    },
+    "gpuObjects": {
+     "geometries": 594,
+     "textures": 43,
+     "programs": 28
+    },
+    "scene": {
+     "nodes": 1814,
+     "meshes": 799,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 0,
+     "sprites": 149,
+     "hiddenObjects": 154,
+     "shadowCasters": 620,
+     "totalTriangles": 93804,
+     "totalVertices": 180824
+    },
+    "unique": {
+     "geometries": 771,
+     "materials": 225,
+     "textures": 40,
+     "geometryReuseRatio": 1.04,
+     "duplicateTextureKeys": 4
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 4.98,
+     "textures": 27.45,
+     "shadowMaps": 0,
+     "framebuffer": 6.89,
+     "total": 39.32
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 0.99,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 760,
+      "h": 400,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "t:3000/textures/lighting/case-front.webp"
+     },
+     {
+      "w": 1162,
+      "h": 248,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "/localhost:3000/brand/viraliza-logo.webp"
+     },
+     {
+      "w": 490,
+      "h": 450,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "3000/textures/camera/lens-barrel-sm.webp"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     }
+    ]
+   },
+   {
+    "p": 0.38,
+    "render": {
+     "calls": 83,
+     "triangles": 19136,
+     "points": 80,
+     "lines": 0
+    },
+    "gpuObjects": {
+     "geometries": 594,
+     "textures": 43,
+     "programs": 28
+    },
+    "scene": {
+     "nodes": 1825,
+     "meshes": 810,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 0,
+     "sprites": 149,
+     "hiddenObjects": 153,
+     "shadowCasters": 630,
+     "totalTriangles": 96112,
+     "totalVertices": 187748
+    },
+    "unique": {
+     "geometries": 782,
+     "materials": 225,
+     "textures": 40,
+     "geometryReuseRatio": 1.04,
+     "duplicateTextureKeys": 4
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 5.19,
+     "textures": 27.45,
+     "shadowMaps": 0,
+     "framebuffer": 6.89,
+     "total": 39.53
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 0.99,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 760,
+      "h": 400,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "t:3000/textures/lighting/case-front.webp"
+     },
+     {
+      "w": 1162,
+      "h": 248,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "/localhost:3000/brand/viraliza-logo.webp"
+     },
+     {
+      "w": 490,
+      "h": 450,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "3000/textures/camera/lens-barrel-sm.webp"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     }
+    ]
+   },
+   {
+    "p": 0.5,
+    "render": {
+     "calls": 125,
+     "triangles": 23886,
+     "points": 0,
+     "lines": 0
+    },
+    "gpuObjects": {
+     "geometries": 619,
+     "textures": 43,
+     "programs": 28
+    },
+    "scene": {
+     "nodes": 1825,
+     "meshes": 810,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 0,
+     "sprites": 149,
+     "hiddenObjects": 152,
+     "shadowCasters": 630,
+     "totalTriangles": 96112,
+     "totalVertices": 187748
+    },
+    "unique": {
+     "geometries": 782,
+     "materials": 225,
+     "textures": 40,
+     "geometryReuseRatio": 1.04,
+     "duplicateTextureKeys": 4
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 5.19,
+     "textures": 27.45,
+     "shadowMaps": 0,
+     "framebuffer": 6.89,
+     "total": 39.53
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 0.99,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 760,
+      "h": 400,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "t:3000/textures/lighting/case-front.webp"
+     },
+     {
+      "w": 1162,
+      "h": 248,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "/localhost:3000/brand/viraliza-logo.webp"
+     },
+     {
+      "w": 490,
+      "h": 450,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "3000/textures/camera/lens-barrel-sm.webp"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     }
+    ]
+   },
+   {
+    "p": 0.7,
+    "render": {
+     "calls": 270,
+     "triangles": 56690,
+     "points": 0,
+     "lines": 0
+    },
+    "gpuObjects": {
+     "geometries": 675,
+     "textures": 43,
+     "programs": 28
+    },
+    "scene": {
+     "nodes": 1827,
+     "meshes": 812,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 0,
+     "sprites": 149,
+     "hiddenObjects": 143,
+     "shadowCasters": 631,
+     "totalTriangles": 99988,
+     "totalVertices": 199376
+    },
+    "unique": {
+     "geometries": 784,
+     "materials": 225,
+     "textures": 40,
+     "geometryReuseRatio": 1.04,
+     "duplicateTextureKeys": 4
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 5.54,
+     "textures": 27.45,
+     "shadowMaps": 0,
+     "framebuffer": 6.89,
+     "total": 39.89
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 0.99,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 760,
+      "h": 400,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "t:3000/textures/lighting/case-front.webp"
+     },
+     {
+      "w": 1162,
+      "h": 248,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "/localhost:3000/brand/viraliza-logo.webp"
+     },
+     {
+      "w": 490,
+      "h": 450,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "3000/textures/camera/lens-barrel-sm.webp"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 3840,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     }
+    ]
+   },
+   {
+    "p": 1,
+    "render": {
+     "calls": 315,
+     "triangles": 56446,
+     "points": 0,
+     "lines": 0
+    },
+    "gpuObjects": {
+     "geometries": 667,
+     "textures": 43,
+     "programs": 28
+    },
+    "scene": {
+     "nodes": 1819,
+     "meshes": 804,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 0,
+     "sprites": 149,
+     "hiddenObjects": 135,
+     "shadowCasters": 624,
+     "totalTriangles": 97948,
+     "totalVertices": 193256
+    },
+    "unique": {
+     "geometries": 776,
+     "materials": 225,
+     "textures": 40,
+     "geometryReuseRatio": 1.04,
+     "duplicateTextureKeys": 4
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 5.36,
+     "textures": 27.45,
+     "shadowMaps": 0,
+     "framebuffer": 6.89,
+     "total": 39.7
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 0.99,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 760,
+      "h": 400,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "t:3000/textures/lighting/case-front.webp"
+     },
+     {
+      "w": 1162,
+      "h": 248,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "/localhost:3000/brand/viraliza-logo.webp"
+     },
+     {
+      "w": 490,
+      "h": 450,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "3000/textures/camera/lens-barrel-sm.webp"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 3840,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     }
+    ]
+   }
+  ],
+  "errors": []
+ },
+ "medium": {
+  "points": [
+   {
+    "p": 0.05,
+    "render": {
+     "calls": 68,
+     "triangles": 17966,
+     "points": 220,
+     "lines": 0
+    },
+    "gpuObjects": {
+     "geometries": 759,
+     "textures": 48,
+     "programs": 31
+    },
+    "scene": {
+     "nodes": 1934,
+     "meshes": 787,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 131,
+     "sprites": 150,
+     "hiddenObjects": 290,
+     "shadowCasters": 604,
+     "totalTriangles": 86008,
+     "totalVertices": 157722
+    },
+    "unique": {
+     "geometries": 890,
+     "materials": 361,
+     "textures": 45,
+     "geometryReuseRatio": 0.88,
+     "duplicateTextureKeys": 5
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 4.27,
+     "textures": 41.99,
+     "shadowMaps": 0,
+     "framebuffer": 8.51,
+     "total": 54.77
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 1.1,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 980,
+      "h": 900,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "st:3000/textures/camera/lens-barrel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 820,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/side-panel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 768,
+      "h": 768,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/lens-glass.webp"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 1376,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 1376,
+      "uses": 1
+     }
+    ]
+   },
+   {
+    "p": 0.38,
+    "render": {
+     "calls": 83,
+     "triangles": 19136,
+     "points": 220,
+     "lines": 0
+    },
+    "gpuObjects": {
+     "geometries": 759,
+     "textures": 48,
+     "programs": 31
+    },
+    "scene": {
+     "nodes": 1967,
+     "meshes": 820,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 131,
+     "sprites": 150,
+     "hiddenObjects": 289,
+     "shadowCasters": 636,
+     "totalTriangles": 97072,
+     "totalVertices": 190914
+    },
+    "unique": {
+     "geometries": 923,
+     "materials": 361,
+     "textures": 45,
+     "geometryReuseRatio": 0.89,
+     "duplicateTextureKeys": 5
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 5.28,
+     "textures": 41.99,
+     "shadowMaps": 0,
+     "framebuffer": 8.51,
+     "total": 55.78
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 1.1,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 980,
+      "h": 900,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "st:3000/textures/camera/lens-barrel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 820,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/side-panel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 768,
+      "h": 768,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/lens-glass.webp"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     }
+    ]
+   },
+   {
+    "p": 0.5,
+    "render": {
+     "calls": 148,
+     "triangles": 26258,
+     "points": 0,
+     "lines": 6
+    },
+    "gpuObjects": {
+     "geometries": 788,
+     "textures": 48,
+     "programs": 31
+    },
+    "scene": {
+     "nodes": 1970,
+     "meshes": 823,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 131,
+     "sprites": 150,
+     "hiddenObjects": 282,
+     "shadowCasters": 639,
+     "totalTriangles": 98464,
+     "totalVertices": 195090
+    },
+    "unique": {
+     "geometries": 926,
+     "materials": 361,
+     "textures": 45,
+     "geometryReuseRatio": 0.89,
+     "duplicateTextureKeys": 5
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 5.41,
+     "textures": 41.99,
+     "shadowMaps": 0,
+     "framebuffer": 8.51,
+     "total": 55.91
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 1.1,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 980,
+      "h": 900,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "st:3000/textures/camera/lens-barrel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 820,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/side-panel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 768,
+      "h": 768,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/lens-glass.webp"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     }
+    ]
+   },
+   {
+    "p": 0.7,
+    "render": {
+     "calls": 394,
+     "triangles": 60272,
+     "points": 0,
+     "lines": 9
+    },
+    "gpuObjects": {
+     "geometries": 830,
+     "textures": 48,
+     "programs": 31
+    },
+    "scene": {
+     "nodes": 1953,
+     "meshes": 806,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 131,
+     "sprites": 150,
+     "hiddenObjects": 270,
+     "shadowCasters": 623,
+     "totalTriangles": 94092,
+     "totalVertices": 181974
+    },
+    "unique": {
+     "geometries": 909,
+     "materials": 361,
+     "textures": 45,
+     "geometryReuseRatio": 0.89,
+     "duplicateTextureKeys": 5
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 5.01,
+     "textures": 41.99,
+     "shadowMaps": 0,
+     "framebuffer": 8.51,
+     "total": 55.51
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 1.1,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 980,
+      "h": 900,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "st:3000/textures/camera/lens-barrel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 820,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/side-panel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 768,
+      "h": 768,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/lens-glass.webp"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     }
+    ]
+   },
+   {
+    "p": 1,
+    "render": {
+     "calls": 361,
+     "triangles": 60156,
+     "points": 0,
+     "lines": 0
+    },
+    "gpuObjects": {
+     "geometries": 841,
+     "textures": 48,
+     "programs": 31
+    },
+    "scene": {
+     "nodes": 1962,
+     "meshes": 815,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 131,
+     "sprites": 150,
+     "hiddenObjects": 269,
+     "shadowCasters": 631,
+     "totalTriangles": 99648,
+     "totalVertices": 198642
+    },
+    "unique": {
+     "geometries": 918,
+     "materials": 361,
+     "textures": 45,
+     "geometryReuseRatio": 0.89,
+     "duplicateTextureKeys": 5
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 5.51,
+     "textures": 41.99,
+     "shadowMaps": 0,
+     "framebuffer": 8.51,
+     "total": 56.02
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 1.1,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 980,
+      "h": 900,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "st:3000/textures/camera/lens-barrel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 820,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/side-panel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 768,
+      "h": 768,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/lens-glass.webp"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 3840,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     }
+    ]
+   }
+  ],
+  "errors": []
+ },
+ "high": {
+  "points": [
+   {
+    "p": 0.05,
+    "render": {
+     "calls": 80,
+     "triangles": 17966,
+     "points": 220,
+     "lines": 0
+    },
+    "gpuObjects": {
+     "geometries": 801,
+     "textures": 66,
+     "programs": 42
+    },
+    "scene": {
+     "nodes": 1920,
+     "meshes": 772,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 131,
+     "sprites": 150,
+     "hiddenObjects": 290,
+     "shadowCasters": 593,
+     "totalTriangles": 76548,
+     "totalVertices": 129342
+    },
+    "unique": {
+     "geometries": 875,
+     "materials": 361,
+     "textures": 45,
+     "geometryReuseRatio": 0.88,
+     "duplicateTextureKeys": 5
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 3.4,
+     "textures": 41.99,
+     "shadowMaps": 0,
+     "framebuffer": 10.99,
+     "total": 56.38
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 1.25,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 980,
+      "h": 900,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "st:3000/textures/camera/lens-barrel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 820,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/side-panel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 768,
+      "h": 768,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/lens-glass.webp"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 1376,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 1376,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 1024,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 1024,
+      "uses": 1
+     }
+    ]
+   },
+   {
+    "p": 0.38,
+    "render": {
+     "calls": 83,
+     "triangles": 19136,
+     "points": 220,
+     "lines": 0
+    },
+    "gpuObjects": {
+     "geometries": 808,
+     "textures": 66,
+     "programs": 44
+    },
+    "scene": {
+     "nodes": 1980,
+     "meshes": 832,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 131,
+     "sprites": 150,
+     "hiddenObjects": 289,
+     "shadowCasters": 645,
+     "totalTriangles": 100044,
+     "totalVertices": 199830
+    },
+    "unique": {
+     "geometries": 935,
+     "materials": 361,
+     "textures": 45,
+     "geometryReuseRatio": 0.89,
+     "duplicateTextureKeys": 5
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 5.55,
+     "textures": 41.99,
+     "shadowMaps": 0,
+     "framebuffer": 10.99,
+     "total": 58.53
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 1.25,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 980,
+      "h": 900,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "st:3000/textures/camera/lens-barrel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 820,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/side-panel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 768,
+      "h": 768,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/lens-glass.webp"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     }
+    ]
+   },
+   {
+    "p": 0.5,
+    "render": {
+     "calls": 162,
+     "triangles": 27218,
+     "points": 0,
+     "lines": 6
+    },
+    "gpuObjects": {
+     "geometries": 841,
+     "textures": 66,
+     "programs": 48
+    },
+    "scene": {
+     "nodes": 1984,
+     "meshes": 836,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 131,
+     "sprites": 150,
+     "hiddenObjects": 282,
+     "shadowCasters": 649,
+     "totalTriangles": 101556,
+     "totalVertices": 204366
+    },
+    "unique": {
+     "geometries": 939,
+     "materials": 361,
+     "textures": 45,
+     "geometryReuseRatio": 0.89,
+     "duplicateTextureKeys": 5
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 5.69,
+     "textures": 41.99,
+     "shadowMaps": 0,
+     "framebuffer": 10.99,
+     "total": 58.67
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 1.25,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 980,
+      "h": 900,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "st:3000/textures/camera/lens-barrel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 820,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/side-panel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 768,
+      "h": 768,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/lens-glass.webp"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     }
+    ]
+   },
+   {
+    "p": 0.7,
+    "render": {
+     "calls": 454,
+     "triangles": 65154,
+     "points": 0,
+     "lines": 9
+    },
+    "gpuObjects": {
+     "geometries": 888,
+     "textures": 66,
+     "programs": 52
+    },
+    "scene": {
+     "nodes": 1963,
+     "meshes": 815,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 131,
+     "sprites": 150,
+     "hiddenObjects": 270,
+     "shadowCasters": 629,
+     "totalTriangles": 96704,
+     "totalVertices": 189810
+    },
+    "unique": {
+     "geometries": 918,
+     "materials": 361,
+     "textures": 45,
+     "geometryReuseRatio": 0.89,
+     "duplicateTextureKeys": 5
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 5.25,
+     "textures": 41.99,
+     "shadowMaps": 0,
+     "framebuffer": 10.99,
+     "total": 58.23
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 1.25,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 980,
+      "h": 900,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "st:3000/textures/camera/lens-barrel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 820,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/side-panel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 768,
+      "h": 768,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/lens-glass.webp"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     }
+    ]
+   },
+   {
+    "p": 1,
+    "render": {
+     "calls": 418,
+     "triangles": 64998,
+     "points": 0,
+     "lines": 0
+    },
+    "gpuObjects": {
+     "geometries": 901,
+     "textures": 66,
+     "programs": 54
+    },
+    "scene": {
+     "nodes": 1974,
+     "meshes": 826,
+     "instancedMeshes": 7,
+     "points": 1,
+     "lines": 131,
+     "sprites": 150,
+     "hiddenObjects": 269,
+     "shadowCasters": 639,
+     "totalTriangles": 102500,
+     "totalVertices": 207198
+    },
+    "unique": {
+     "geometries": 929,
+     "materials": 361,
+     "textures": 45,
+     "geometryReuseRatio": 0.89,
+     "duplicateTextureKeys": 5
+    },
+    "lights": {
+     "AmbientLight": 2,
+     "HemisphereLight": 2,
+     "SpotLight": 9,
+     "PointLight": 9
+    },
+    "shadowCasters": [],
+    "memoryEstimateMB": {
+     "geometry": 5.78,
+     "textures": 41.99,
+     "shadowMaps": 0,
+     "framebuffer": 10.99,
+     "total": 58.76
+    },
+    "canvas": {
+     "cssW": 1280,
+     "cssH": 720,
+     "dpr": 1.25,
+     "shadowMap": "off"
+    },
+    "topTextures": [
+     {
+      "w": 980,
+      "h": 900,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "st:3000/textures/camera/lens-barrel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 820,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/side-panel.webp"
+     },
+     {
+      "w": 1024,
+      "h": 720,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 768,
+      "h": 768,
+      "key": "map",
+      "name": "",
+      "mips": true,
+      "src": "ost:3000/textures/camera/lens-glass.webp"
+     },
+     {
+      "w": 1024,
+      "h": 576,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     },
+     {
+      "w": 1024,
+      "h": 560,
+      "key": "emissiveMap",
+      "name": "",
+      "mips": true,
+      "src": "canvas"
+     }
+    ],
+    "topGeometries": [
+     {
+      "name": "BufferGeometry",
+      "tris": 5984,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 3840,
+      "uses": 1
+     },
+     {
+      "name": "ExtrudeGeometry",
+      "tris": 3232,
+      "uses": 1
+     },
+     {
+      "name": "TorusGeometry",
+      "tris": 2016,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1728,
+      "uses": 1
+     },
+     {
+      "name": "BufferGeometry",
+      "tris": 1580,
+      "uses": 1
+     }
+    ]
+   }
+  ],
+  "errors": []
+ }
+}

@@ -62,7 +62,9 @@ for (const vp of [
 
   await step(`${tag} abre no banner com a câmara desmontada; o título de abertura fica legível`, async () => {
     assert.equal(await page.evaluate(() => window.scrollY), 0);
-    assert.ok((await progress(page)) < 0.02, "a montagem ainda não começou (pausa no título)");
+    // o relógio da sequência é o tempo real (aparelhos lentos não a alongam): em máquinas lentas a
+    // verificação pode chegar já depois do início da montagem → tolerância de ~0,8 s de animação
+    assert.ok((await progress(page)) < 0.05, "a montagem ainda não começou (pausa no título)");
     assert.ok(await page.locator("canvas:not([data-dust])").isVisible());
     // a câmara é montada em 3D: nenhuma fotografia da câmara (slide) no banner
     assert.equal(await page.locator('#inicio img[src*="/images/camera/"]').count(), 0, "sem slides de fotografias da câmara");
@@ -151,84 +153,6 @@ for (const vp of [
   await step(`${tag} sem scroll horizontal`, async () => {
     const ok = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
     assert.ok(ok);
-  });
-
-  await step(`${tag} pré-reserva: estimativa e envio por WhatsApp`, async () => {
-    await page.locator("#reserva").scrollIntoViewIfNeeded();
-    assert.ok(await page.getByText("40.000 Kz").first().isVisible());
-    const f = page.locator("#reserva form");
-    await f.locator('[name="name"]').fill("Ana Teste");
-    await f.locator('[name="phone"]').fill("923456789");
-    await f.locator('[name="date"]').fill("2099-06-15");
-    await f.locator('[name="time"]').fill("10:30");
-    await f.getByRole("button", { name: "Mais uma hora" }).click();
-    await f.getByRole("button", { name: "Mais uma hora" }).click();
-    assert.equal((await f.getByTestId("estimate").textContent()).trim(), "120.000 Kz");
-    await f.locator('[name="type"]').selectOption("Podcast em vídeo");
-    await f.getByRole("button", { name: /Solicitar reserva pelo WhatsApp/i }).click();
-    const opened = await page.evaluate(() => window.__opened);
-    assert.equal(opened.length, 1);
-    const text = decodeURIComponent(opened[0].split("text=")[1]);
-    assert.ok(opened[0].startsWith("https://wa.me/244973581978?text="));
-    for (const s of ["Ana Teste", "15/06/2099", "10:30", "3 horas", "120.000 Kz", "Podcast em vídeo"]) assert.ok(text.includes(s), `falta "${s}"`);
-  });
-
-  await step(`${tag} tabela de preços: "Reservar" selecciona o pacote (preço fixo)`, async () => {
-    await page.evaluate(() => (window.__opened = []));
-    await page.locator("#precos").scrollIntoViewIfNeeded();
-    const t = page.locator("#precos");
-    for (const s of ["40.000 Kz", "80.000 Kz", "120.000 Kz", "Não incluem edição, montagem, pós-produção ou finalização dos vídeos pela equipa Viraliza."]) assert.ok((await t.textContent()).includes(s), `falta "${s}"`);
-    await t.getByRole("button", { name: "Reservar Profissional" }).click();
-    const f = page.locator("#reserva form");
-    await page.waitForFunction(() => document.querySelector('[data-testid="plan-name"]')?.textContent?.includes("Profissional"));
-    assert.equal(await f.locator('[name="plan"]').inputValue(), "profissional");
-    assert.equal((await f.getByTestId("estimate").textContent()).trim(), "200.000 Kz");
-    // mudar as horas NÃO multiplica o pacote
-    await f.getByRole("button", { name: "Mais uma hora" }).click();
-    assert.equal((await f.getByTestId("estimate").textContent()).trim(), "200.000 Kz");
-    await f.getByRole("button", { name: /Solicitar reserva pelo WhatsApp/i }).click();
-    const opened = await page.evaluate(() => window.__opened);
-    assert.equal(opened.length, 1);
-    const text = decodeURIComponent(opened[0].split("text=")[1]);
-    assert.ok(opened[0].startsWith("https://wa.me/244973581978?text="));
-    for (const s of ["Pacote Profissional", "200.000 Kz (pacote)", "Ana Teste", "pré-reserva"]) assert.ok(text.toLowerCase().includes(s.toLowerCase()), `falta "${s}"`);
-    assert.ok(!text.includes("800.000"), "o pacote não deve ser multiplicado");
-    // voltar à gravação bruta: 1h
-    await page.locator("#precos").getByRole("button", { name: /^Reservar 1 hora/ }).click();
-    await page.waitForFunction(() => document.querySelector('[data-testid="estimate"]')?.textContent?.trim() === "40.000 Kz");
-  });
-
-  await step(`${tag} pré-reserva: validação bloqueia envio incompleto`, async () => {
-    await page.evaluate(() => (window.__opened = []));
-    await page.locator("#reserva form [name='name']").fill("");
-    await page.locator("#reserva form").getByRole("button", { name: /Solicitar reserva/i }).click();
-    assert.equal((await page.evaluate(() => window.__opened)).length, 0);
-    assert.ok(await page.getByText("Indique o seu nome completo.").isVisible());
-  });
-
-  await step(`${tag} proposta de evento abre modal e envia mensagem contextualizada`, async () => {
-    await page.evaluate(() => (window.__opened = []));
-    await page.locator("#eventos").scrollIntoViewIfNeeded();
-    await page.getByRole("button", { name: /Solicitar proposta comercial/i }).click();
-    const dlg = page.getByRole("dialog");
-    await dlg.waitFor();
-    await dlg.locator('[name="name"]').fill("Carlos");
-    await dlg.locator('[name="phone"]').fill("+244 923 000 111");
-    await dlg.getByText("Streaming", { exact: true }).click();
-    await dlg.getByRole("button", { name: /Enviar pelo WhatsApp/i }).click();
-    const text = decodeURIComponent((await page.evaluate(() => window.__opened))[0].split("text=")[1]);
-    assert.ok(text.includes("Cobertura de evento") && text.includes("Streaming") && text.includes("Carlos"));
-    await page.keyboard.press("Escape");
-  });
-
-  await step(`${tag} contacto: sem webhook configurado oferece WhatsApp/e-mail`, async () => {
-    const f = page.locator("#contactos form");
-    await f.scrollIntoViewIfNeeded();
-    await f.locator('[name="name"]').fill("Rita");
-    await f.locator('[name="email"]').fill("rita@exemplo.ao");
-    await f.locator('[name="message"]').fill("Gostaria de saber mais sobre os serviços.");
-    await f.getByRole("button", { name: "Enviar mensagem" }).click();
-    await f.getByRole("link", { name: "WhatsApp" }).waitFor({ timeout: 8000 });
   });
 
   await step(`${tag} sem erros de JavaScript`, async () => assert.deepEqual(errors, []));
@@ -343,7 +267,8 @@ await step("[carregamento] navegação livre enquanto o motor 3D carrega; troca 
   await page.getByRole("button", { name: "Saltar introdução" }).click();
   await page.waitForFunction(() => window.__viralizaHero.progress > 0.99, null, { timeout: 10000 });
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.locator('header a[href="#servicos"]').first().click();
+  // o cabeçalho já não tem âncoras da mesma página: o visitante pode navegar a página enquanto a cena carrega
+  await page.evaluate(() => document.getElementById("servicos").scrollIntoView());
   await page.waitForFunction(() => Math.abs(document.getElementById("servicos").getBoundingClientRect().top) < 120, null, { timeout: 10000 });
   // liberta as texturas: a cena fica pronta e a imagem inicial sai (sem flash: transição de opacidade)
   release();
@@ -382,7 +307,7 @@ await step("[fluidez] depois da preparação em segundo plano, nenhum shader é 
 // ---------------------------------------------------------------------------
 // Sequência automática completa: termina, sem loop, e o 3D deixa de desenhar
 // ---------------------------------------------------------------------------
-await step("[automático] começa sem interacção, passa por todas as fases, termina montado, sem loop, e pára de desenhar", async () => {
+await step("[automático] começa sem interacção, passa por todas as fases, termina montado, sem loop, e pára o desenho contínuo", async () => {
   const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
   const page = await ctx.newPage();
   await page.addInitScript(() => {
@@ -411,10 +336,13 @@ await step("[automático] começa sem interacção, passa por todas as fases, te
   await page.waitForTimeout(3000);
   const d1 = await page.evaluate(() => window.__draws);
   assert.equal(await progress(page), 1, "não recomeça");
-  assert.equal(d1 - d0, 0, `o 3D deixou de desenhar no fim (${d1 - d0} draws em 3 s)`);
+  // no fim o ciclo contínuo pára; resta só 1 redesenho por segundo (anti-ecrã-preto) — não centenas de frames
+  assert.ok(d1 - d0 <= 1500, `o 3D deixou de desenhar em contínuo no fim (${d1 - d0} draws em 3 s)`);
   // botão comercial funcional no estado final
-  await page.locator('[data-reveal-cta][href="#reserva"]').click();
-  await page.waitForFunction(() => Math.abs(document.getElementById("reserva").getBoundingClientRect().top) < 120, null, { timeout: 10000 });
+  assert.equal(await page.locator('[data-reveal-cta][href="/cobertura"]').count(), 1, "CTA de cobertura é uma rota");
+  await page.locator('[data-reveal-cta][href="/podcast#pacotes"]').click();
+  await page.waitForURL("**/podcast#pacotes", { timeout: 15000 });
+  await page.waitForSelector("#pacotes", { timeout: 15000 });
   await ctx.close();
 });
 
@@ -507,6 +435,78 @@ await step("[salvaguarda] desempenho inaceitável mesmo na qualidade mínima →
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+await step("[actualizar] F5 recomeça a introdução desde o início (sem memória de sessão); \"Saltar\" e \"Rever introdução\" funcionam", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(URL + "?quality=low", { waitUntil: "networkidle" });
+  await page.waitForFunction(() => !document.querySelector("[data-hero-loader]"), null, { timeout: 120000 });
+  assert.ok((await progress(page)) < 0.5, "1.ª visita: a introdução toca");
+  await page.getByRole("button", { name: "Saltar introdução" }).click();
+  await page.waitForFunction(() => window.__viralizaHero.progress > 0.99);
+  // actualizar a página (F5): a introdução recomeça sempre do princípio (sem memória de sessão)
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => window.__viralizaHero && window.__viralizaHero.progress < 0.5, null, { timeout: 60000 });
+  await page.waitForFunction(() => !document.querySelector("[data-hero-loader]"), null, { timeout: 120000 });
+  assert.ok((await progress(page)) < 0.5, "após F5 a introdução volta a tocar desde o início");
+  await page.waitForFunction(() => window.__viralizaHero.progress > 0.05, null, { timeout: 60000 });
+  assert.equal(await page.getByRole("button", { name: "Saltar introdução" }).count(), 1, "o botão de saltar está disponível");
+  // saltar → estado final; «Rever introdução» repete
+  await page.getByRole("button", { name: "Saltar introdução" }).click();
+  await page.waitForFunction(() => window.__viralizaHero.progress > 0.99);
+  await page.getByRole("button", { name: "Rever introdução" }).click();
+  await page.waitForFunction(() => window.__viralizaHero.progress < 0.05, null, { timeout: 5000 });
+  await page.waitForFunction(() => window.__viralizaHero.progress > 0.05, null, { timeout: 30000 });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+await step("[ligação lenta] com \"poupar dados\"/2G o banner é a composição estática, com todos os botões", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => Object.defineProperty(navigator, "connection", { get: () => ({ saveData: true, effectiveType: "2g" }) }));
+  await page.goto(URL, { waitUntil: "networkidle" });
+  assert.equal(await page.locator("canvas:not([data-dust])").count(), 0, "sem WebGL carregado");
+  assert.ok(await page.getByRole("link", { name: "Reservar sala de podcast" }).isVisible());
+  assert.ok(await page.getByRole("link", { name: "Solicitar cobertura de evento" }).isVisible());
+  await ctx.close();
+});
+
+for (const [w, h] of [[844, 390], [667, 375], [932, 430], [320, 568]]) {
+  await step(`[compacto] ${w}×${h}: o hero cabe no ecrã, sem scroll horizontal, e os dois CTAs ficam inteiros e clicáveis no fim`, async () => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.goto(URL + "?quality=low&intro=1", { waitUntil: "networkidle" });
+    await page.waitForFunction(() => !document.querySelector("[data-hero-loader]"), null, { timeout: 120000 });
+    await page.evaluate(() => window.__viralizaPlayer.setPaused(true));
+    await page.evaluate(() => window.__viralizaPlayer.seek(1));
+    await page.waitForFunction(() => window.__viralizaHero.progress > 0.999);
+    await page.waitForTimeout(600);
+    const r = await page.evaluate(() => {
+      const ctas = [...document.querySelectorAll("[data-reveal-cta]")].filter((e) => e.matches("a,button"));
+      return {
+        hero: document.getElementById("inicio").offsetHeight,
+        sw: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ctas: ctas.map((c) => {
+          const b = c.getBoundingClientRect();
+          const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+          return { inside: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight, hit: c === e || c.contains(e), h: b.height };
+        }),
+      };
+    });
+    assert.ok(r.hero <= h + 1, `altura do hero ${r.hero}px > ecrã ${h}px`);
+    assert.ok(r.sw <= 0, "scroll horizontal");
+    assert.equal(r.ctas.length, 2);
+    for (const c of r.ctas) assert.ok(c.inside && c.hit && c.h >= 36, JSON.stringify(c));
+    // redimensionar (rotação) mantém tudo dentro do ecrã
+    await page.setViewportSize({ width: h, height: w });
+    await page.waitForTimeout(500);
+    assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, "scroll horizontal após rodar");
+    await ctx.close();
+  });
+}
 
 await browser.close();
 

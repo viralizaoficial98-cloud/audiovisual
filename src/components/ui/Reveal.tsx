@@ -48,9 +48,9 @@ export function Reveal({
   );
 }
 
-export function SectionHeading({ eyebrow, title, intro, align = "left" }: { eyebrow: string; title: ReactNode; intro?: ReactNode; align?: "left" | "center" }) {
+export function SectionHeading({ eyebrow, title, intro, align = "left", flush = false }: { eyebrow: string; title: ReactNode; intro?: ReactNode; align?: "left" | "center"; flush?: boolean }) {
   return (
-    <Reveal className={cn("mb-12 max-w-3xl md:mb-16", align === "center" && "mx-auto text-center")}>
+    <Reveal className={cn("max-w-3xl", !flush && "mb-12 md:mb-16", align === "center" && "mx-auto text-center")}>
       <p className={cn("eyebrow mb-5", align === "center" && "justify-center")}>
         <span className="h-px w-8 bg-brand" aria-hidden />
         {eyebrow}

@@ -32,24 +32,3 @@ export const PACKAGE_INCLUDES = (videos: number) => ["Gravação pela equipa Vir
 
 export const PACKAGE_CONDITIONS =
   "Duração da gravação incluída, duração de cada vídeo, número de revisões e prazos de entrega: condições sujeitas a confirmação comercial.";
-
-/** Selecção no formulário de reserva: gravação bruta (por hora) ou um pacote com edição. */
-export type BookingPlan = { kind: "bruta" } | { kind: "pacote"; id: string };
-
-export const RAW_PLAN_LABEL = "Gravação bruta (sem edição)";
-
-export function planLabel(plan: BookingPlan): string {
-  if (plan.kind === "bruta") return RAW_PLAN_LABEL;
-  return editPackages.find((p) => p.id === plan.id)?.name ?? "Pacote";
-}
-
-/**
- * Valor de referência da pré-reserva.
- *  - gravação bruta: horas × 40.000 Kz;
- *  - pacote com edição: preço fixo do pacote — NÃO é multiplicado pelas horas.
- */
-export function planPrice(plan: BookingPlan, hours: number): number {
-  if (plan.kind === "pacote") return editPackages.find((p) => p.id === plan.id)?.price ?? 0;
-  if (!Number.isFinite(hours) || hours <= 0) return 0;
-  return Math.round(hours) * RAW_HOURLY;
-}

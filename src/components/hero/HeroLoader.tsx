@@ -18,7 +18,7 @@ export function HeroLoader({ done }: { done: boolean }) {
   if (gone) return null;
   return (
     <div
-      className={`pointer-events-none absolute top-[4.75rem] left-5 z-20 flex items-center gap-2.5 rounded-full border border-white/10 bg-ink/45 px-3.5 py-2 backdrop-blur-md transition-opacity duration-500 md:top-24 md:left-12 ${done ? "opacity-0" : "opacity-100"}`}
+      className={`hero-pill-loader pointer-events-none absolute z-20 flex items-center gap-2.5 rounded-full border border-white/10 bg-ink/45 px-3.5 py-2 backdrop-blur-md transition-opacity duration-500 ${done ? "opacity-0" : "opacity-100"}`}
       role="status"
       data-hero-loader
       aria-live="polite"
