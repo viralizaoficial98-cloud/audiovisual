@@ -399,6 +399,118 @@ await step("[reprodução completa] a sequência corre sozinha em tempo real at�
   await ctx.close();
 });
 
+
+// 8 — duração efectiva da sequência (15–19 s), em WebGL e no fallback de imagens
+const playTime = async (page, cap = 120000) => {
+  // medido no relógio da página, a partir do primeiro progresso real até ao estado final
+  return page.evaluate((cap) => new Promise((resolve) => {
+    const t0 = performance.now();
+    let start = 0;
+    const iv = setInterval(() => {
+      const h = window.__viralizaHero;
+      const now = performance.now();
+      if (!start && h && h.time > 0) start = now;
+      if (h && h.time >= 1) { clearInterval(iv); resolve({ secs: (now - (start || t0)) / 1000, from0: (now - t0) / 1000 }); }
+      else if (now - t0 > cap) { clearInterval(iv); resolve({ secs: -1, from0: cap / 1000 }); }
+    }, 100);
+  }), cap);
+};
+await step("[duração] WebGL com renderização lenta (por software): relógio real — 15–19 s, 3D até ao fim, título e botões visíveis", async () => {
+  // as fases são dadas como preparadas (o compilador por software demora minutos); o desenho a
+  // 1–3 fps continua a obedecer ao relógio: a sequência salta frames em vez de demorar mais
+  const { ctx, page, errors } = await newPage({ viewport: { width: 640, height: 360 } }, () => {
+    setInterval(() => { if (window.__viralizaHero) window.__viralizaHero.prepared = Math.max(window.__viralizaHero.prepared, 2); }, 50);
+  });
+  await page.goto(URL + "?quality=low&intro=1", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => window.__viralizaPlayer, null, { timeout: 120000 });
+  const r = await playTime(page);
+  console.log(`   WebGL (software): ${r.secs.toFixed(1)} s (1.º progresso → fim)`);
+  assert.ok(r.secs >= 14.5 && r.secs <= 19.5, `duração ${r.secs}`);
+  await page.waitForTimeout(1500);
+  assert.ok(await page.locator("#hero-title").isVisible());
+  assert.ok(await page.getByRole("link", { name: "Reservar sala de podcast" }).isVisible());
+  assert.ok(await page.getByRole("button", { name: "Solicitar cobertura de evento" }).isVisible());
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+await step("[duração] fallback de imagens (sem WebGL): 15–19 s, sem pausas, termina com título e botões visíveis", async () => {
+  const b2 = await chromium.launch({ args: ["--disable-webgl", "--disable-webgl2", "--disable-3d-apis"] });
+  const ctx = await b2.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(URL + "?intro=1", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => window.__viralizaPlayer, null, { timeout: 60000 });
+  // regista o progresso a cada 250 ms: nenhuma pausa > 2 s antes do fim
+  await page.evaluate(() => { window.__samples = []; setInterval(() => window.__samples.push([performance.now(), window.__viralizaHero.time]), 250); });
+  const r = await playTime(page);
+  console.log(`   fallback: ${r.secs.toFixed(1)} s`);
+  assert.ok(r.secs >= 14.5 && r.secs <= 19.5, `duração ${r.secs}`);
+  const smp = await page.evaluate(() => window.__samples);
+  let maxStall = 0, stallStart = null;
+  for (let i = 1; i < smp.length; i++) {
+    const moving = smp[i][1] > smp[i - 1][1] + 1e-6;
+    if (!moving && smp[i][1] > 0 && smp[i][1] < 1) { stallStart ??= smp[i - 1][0]; maxStall = Math.max(maxStall, smp[i][0] - stallStart); } else stallStart = null;
+  }
+  assert.ok(maxStall < 2600, `pausa máxima ${maxStall.toFixed(0)} ms (a pausa de revelação das luzes é intencional, ~0,7 s)`);
+  assert.equal(await page.locator("canvas:not([data-dust])").count(), 0, "sem canvas 3D");
+  assert.ok(await page.locator("#hero-title").isVisible());
+  assert.ok(await page.getByRole("link", { name: "Reservar sala de podcast" }).isVisible());
+  assert.ok(await page.getByRole("button", { name: "Solicitar cobertura de evento" }).isVisible());
+  assert.deepEqual(errors, []);
+  await ctx.close();
+  await b2.close();
+});
+
+await step("[duração] aparelho lento: com o 3D a chegar tarde, o cenário final fica visível em ≤ 19,5 s (composição estática com fade)", async () => {
+  // atrasa 12 s todos os chunks carregados DEPOIS do load (a cena 3D e a timeline): o 3D não
+  // desenha o 1.º frame a tempo → composição final estática, com título e botões
+  // navigator.webdriver=false: comporta-se como um visitante real com ?quality manual (as
+  // protecções estão activas; só os navegadores automatizados as suspendem)
+  const { ctx, page, errors } = await newPage({ viewport: { width: 800, height: 450 } }, () => {
+    Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false });
+  });
+  let loaded = false;
+  page.on("load", () => { loaded = true; });
+  await page.route(/\/_next\/static\/chunks\/.*\.js/, async (route) => {
+    if (loaded) await new Promise((r) => setTimeout(r, 12000));
+    await route.continue();
+  });
+  const t0 = Date.now();
+  await page.goto(URL + "?quality=low&intro=1", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => document.querySelectorAll("canvas:not([data-dust])").length === 0 && document.querySelectorAll("[data-hero-dynamic]").length === 0, null, { timeout: 40000, polling: 200 });
+  const secs = (Date.now() - t0) / 1000;
+  console.log(`   aparelho lento: composição final estática visível aos ${secs.toFixed(1)} s`);
+  assert.ok(secs <= 19.5, `duração ${secs}`);
+  assert.ok(await page.locator("#hero-title").isVisible());
+  assert.ok(await page.getByRole("link", { name: "Reservar sala de podcast" }).isVisible());
+  assert.ok(await page.getByRole("button", { name: "Solicitar cobertura de evento" }).isVisible());
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+await step("[deslize] sem convite a fazer scroll durante a animação automática; aparece só no fim (desktop) e nunca em ecrãs pequenos", async () => {
+  for (const [w, h, expectAtEnd] of [[1280, 720, true], [390, 844, false]]) {
+    const { ctx, page, errors } = await newPage({ viewport: { width: w, height: h } });
+    await page.goto(URL + "?quality=low&intro=1", { waitUntil: "networkidle" });
+    await ready(page, 600000);
+    await page.evaluate(() => window.__viralizaPlayer.setPaused(true));
+    const vis = () => page.evaluate(() => { const e = document.querySelector("[data-scroll-hint]"); if (!e) return false; const cs = getComputedStyle(e); return cs.display !== "none" && parseFloat(cs.opacity) > 0.5; });
+    for (const p of [0.05, 0.3, 0.5, 0.7, 0.9]) {
+      await seekTo(page, p);
+      await page.waitForTimeout(900);
+      assert.equal(await vis(), false, `convite visível durante a animação (p=${p}, ${w}×${h})`);
+    }
+    await page.evaluate(() => window.__viralizaPlayer.seek(1));
+    await page.waitForTimeout(1200);
+    assert.equal(await vis(), expectAtEnd, `convite no fim (${w}×${h})`);
+    assert.equal(await page.evaluate(() => document.body.innerText.includes("DESLIZE")), false);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
 await browser.close();
 for (const r of results) console.log(r.join("  "));
 const failed = results.filter((r) => r[0] === "✘").length;

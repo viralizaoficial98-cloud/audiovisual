@@ -50,7 +50,7 @@ export function ImageSequenceFallback() {
           className="absolute inset-0 will-change-[opacity,transform]"
           style={{ opacity: i === 0 ? 1 : 0 }}
         >
-          <Image src={f.src} alt="" fill priority={i < 2} sizes="100vw" className="object-cover" />
+          <Image src={f.src} alt="" fill priority={i < 2} loading={i < 2 ? undefined : "eager"} sizes="100vw" className="object-cover" />
         </div>
       ))}
       <div className="absolute inset-0 bg-ink/35" />

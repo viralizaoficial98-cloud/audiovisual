@@ -1,0 +1,32 @@
+   draw calls {"batch0.7":{"calls":270,"batched":94,"late":78},"batch1":{"calls":254,"batched":86,"late":70},"batch0.46":{"calls":138,"batched":92,"late":76},"nobatch0.7":{"calls":507,"batched":0,"late":0},"nobatch1":{"calls":408,"batched":0,"late":0},"nobatch0.46":{"calls":230,"batched":0,"late":0}}
+   diferença de imagem em p=0.7: 0.00%
+   diferença de imagem em p=1: 0.00%
+   diferença de imagem em p=0.46: 0.00%
+   reprodução completa em 17s (SwiftShader, sem GPU); luminância média 49.4, pixéis claros 31%
+   WebGL (software): 15.8 s (1.º progresso → fim)
+   fallback: 16.5 s
+   aparelho lento: composição final estática visível aos 9.2 s
+✔  [falha WebGL] erro a criar o contexto da cena → composição estática, botões e navegação a funcionar
+✔  [contexto perdido] perda + recuperação: transição suave para a composição estática, sem ecrã preto nem erros
+✔  [contexto perdido] sem recuperação em 4 s → composição estática (o site continua utilizável)
+✔  [carregamento lento] chunks atrasados 2,5 s: texto, menu e scroll funcionam antes do 3D; depois a cena chega
+✔  [qualidade] GPU dedicada + 12 núcleos → high (sem sombras dinâmicas: a fluidez vem primeiro)
+✔  [qualidade] GPU com 6 núcleos → high (sem sombras)
+✔  [qualidade] ?quality=ultra (só se pedido) → sombras suaves 2048
+✔  [qualidade] GPU integrada → medium (sem sombras)
+✔  [qualidade] aparelho lento: regista o nível mais baixo para a sessão e passa à composição estática (sem mudar de nível a meio)
+✔  [sonda] ?quality=ultra/high forçado em aparelho sem GPU real: o banner 3D fica visível (a sonda não o esconde)
+✔  [redimensionar] várias mudanças de tamanho/orientação durante a animação: sem erros, sem scroll horizontal, o progresso não recua
+✔  [navegação] menu durante a introdução leva à secção e o logótipo regressa ao banner sem reiniciar a sequência
+✔  [separador inactivo] com o separador escondido a sequência pára; ao voltar retoma no mesmo ponto
+✔  [recursos] ao desmontar a cena (contexto perdido → estática) geometrias/texturas são libertadas e não restam canvas
+✔  [comercial] CTAs, links internos/externos, WhatsApp, e-mail e menu móvel têm destino válido
+✔  [teclado] Tab chega a 'Saltar introdução' e aos CTAs; Enter salta; foco no título final
+✔  [batching] peças assentes são fundidas (menos draw calls), a imagem é igual (também depois de recuar na sequência)
+✔  [reprodução completa] a sequência corre sozinha em tempo real até ao fim, sem erros, e o cenário final fica visível (não escurece)
+✔  [duração] WebGL com renderização lenta (por software): relógio real — 15–19 s, 3D até ao fim, título e botões visíveis
+✔  [duração] fallback de imagens (sem WebGL): 15–19 s, sem pausas, termina com título e botões visíveis
+✔  [duração] aparelho lento: com o 3D a chegar tarde, o cenário final fica visível em ≤ 19,5 s (composição estática com fade)
+✔  [deslize] sem convite a fazer scroll durante a animação automática; aparece só no fim (desktop) e nunca em ecrãs pequenos
+
+22/22 verificações passaram

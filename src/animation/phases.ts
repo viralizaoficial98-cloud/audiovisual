@@ -190,7 +190,7 @@ export const sceneToScroll = (p: number) => inverse(p);
  * A sequência é reproduzida no TEMPO (não pelo scroll): as mesmas proporções entre fases,
  * agora como fracção da duração total. O scroll da página fica 100% nativo e livre.
  */
-/** Duração da montagem (s), depois de 1.5 s no título de abertura: ≈ 18.5 s no total. */
-export const HERO_DURATION_S = 17;
+/** Duração da montagem (s), depois de 1.5 s no título de abertura: ≈ 18 s no total (prazo máximo 18.5 s: ver heroPlayer.ts). */
+export const HERO_DURATION_S = 16.5;
 export const timeToScene = scrollToScene;
 export const sceneToTime = sceneToScroll;
