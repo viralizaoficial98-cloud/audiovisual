@@ -616,3 +616,51 @@ html[data-hero="static"] [data-hero-dynamic] { display: none; }
 .svc-btn:active { transform: translateY(0); }
 .svc-btn-ghost { background: transparent; color: #111; border-color: rgb(37 37 37 / 0.35); box-shadow: none; }
 .svc-btn-ghost:hover { background: #111; color: #FCBE09; border-color: #111; }
+
+/* =====================================================================
+   ACCORDION GALLERY (src/components/ui/AccordionGallery.tsx)
+   Linha horizontal ≥768 px; coluna nos ecrãs pequenos. O flex-grow é animado por GSAP.
+   ===================================================================== */
+.acc { display: flex; flex-direction: column; gap: var(--acc-gap); height: var(--acc-hm); margin: 0; padding: 0; list-style: none; perspective: 1200px; }
+@media (min-width: 768px) { .acc { flex-direction: row; height: var(--acc-h); } }
+.acc-item { flex: 1 1 0; min-width: 0; min-height: 0; position: relative; }
+.acc-item[data-active] { z-index: 2; }
+.acc-panel {
+  position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: var(--acc-radius);
+  background: var(--acc-overlay); color: var(--acc-text); text-align: left; cursor: pointer; isolation: isolate;
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.7); transform-style: preserve-3d; will-change: transform;
+}
+.acc-panel:focus-visible { outline: 3px solid var(--acc-accent); outline-offset: 3px; }
+.acc-img { position: absolute; inset: -10%; }
+.acc-img img { transition: filter var(--acc-dur) cubic-bezier(0.215, 0.61, 0.355, 1), transform var(--acc-dur) cubic-bezier(0.215, 0.61, 0.355, 1); transform: scale(1.04); }
+.acc[data-grayscale] .acc-item:not([data-active]) .acc-img img { filter: grayscale(1) brightness(0.8); }
+.acc-item[data-active] .acc-img img { filter: none; transform: scale(1); }
+.acc-grad { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to top, var(--acc-overlay) 0%, color-mix(in srgb, var(--acc-overlay) 72%, transparent) 30%, color-mix(in srgb, var(--acc-overlay) 15%, transparent) 62%, transparent 100%); }
+.acc-tag { position: absolute; z-index: 2; top: 0.9rem; left: 0.9rem; border-radius: 9999px; background: rgb(11 11 12 / 0.72); color: #fff; padding: 0.3rem 0.7rem; font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; backdrop-filter: blur(6px); opacity: 0; transition: opacity var(--acc-dur); }
+.acc-item[data-active] .acc-tag { opacity: 1; }
+.acc-info { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 0.35rem; padding: 1.25rem 1.5rem 1.4rem; opacity: 0; transform: translateY(14px); transition: opacity var(--acc-dur) 0.1s, transform var(--acc-dur) 0.1s cubic-bezier(0.215, 0.61, 0.355, 1); pointer-events: none; }
+.acc-item[data-active] .acc-info { opacity: 1; transform: none; }
+.acc-num { color: var(--acc-accent); font-size: 12px; font-weight: 700; letter-spacing: 0.3em; }
+.acc-title { font-family: var(--font-display, inherit); font-size: clamp(1.25rem, 2.2vw, 2rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+.acc-cap { max-width: 34rem; font-size: 0.875rem; line-height: 1.45; color: rgb(255 255 255 / 0.82); }
+.acc-open { margin-top: 0.3rem; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--acc-accent); }
+.acc-vlabel { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 0.75rem 1rem; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 1; transition: opacity calc(var(--acc-dur) * 0.6); }
+.acc-item[data-active] .acc-vlabel { opacity: 0; }
+@media (min-width: 768px) {
+  .acc-vlabel { top: 0; left: 50%; right: auto; bottom: auto; padding: 1.25rem 0; writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); text-align: left; max-height: 100%; font-size: 0.875rem; letter-spacing: 0.1em; text-transform: uppercase; }
+}
+.acc-bar { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 3px; background: var(--acc-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--acc-dur) cubic-bezier(0.215, 0.61, 0.355, 1); }
+.acc-item[data-active] .acc-bar { transform: scaleX(1); }
+
+.acc-lb { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgb(11 11 12 / 0.92); backdrop-filter: blur(10px); padding: 1rem; animation: acc-lb-in 0.35s ease-out both; }
+.acc-lb-box { position: relative; display: flex; flex-direction: column; gap: 1rem; width: min(100%, 1200px); max-height: 100%; }
+.acc-lb-img { position: relative; width: 100%; height: min(72svh, 760px); border-radius: 16px; overflow: hidden; background: #0b0b0c; border: 1px solid rgb(255 255 255 / 0.1); }
+.acc-lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: #fff; }
+.acc-lb-text { flex: 1; min-width: 0; text-align: center; }
+.acc-lb-title { font-weight: 700; font-size: 1.125rem; }
+.acc-lb-cap { margin-top: 0.15rem; font-size: 0.875rem; color: rgb(255 255 255 / 0.75); }
+.acc-lb-tag { margin-top: 0.4rem; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #FCBE09; }
+.acc-lb-btn { display: inline-flex; height: 3rem; width: 3rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; background: #FCBE09; color: #111; transition: background-color 0.25s, color 0.25s; }
+.acc-lb-btn:hover { background: #fff; }
+.acc-lb-close { position: absolute; z-index: 2; top: 0.75rem; right: 0.75rem; }
+@keyframes acc-lb-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
