@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { HeroPlayer } from "@/animation/heroPlayer";
 import { heroState, onHeroProgress } from "@/animation/heroState";
-import { detectTier, detectWebGL, isSlowConnection, isTierForced, isWeakDevice, lowerTier, prefersReducedMotion, rememberTierCap, type QualityTier } from "@/lib/quality";
+import { detectTier, detectWebGL, guardsSuspended, isSlowConnection, isTierForced, isWeakDevice, lowerTier, prefersReducedMotion, rememberTierCap, type QualityTier } from "@/lib/quality";
 import { SceneBoundary } from "./SceneBoundary";
 import { HeroOverlay } from "./HeroOverlay";
 import { HeroLoader, HeroPoster } from "./HeroLoader";
@@ -207,16 +207,16 @@ export function CinematicHero() {
     player.current?.skip(); // textos no estado final
     window.setTimeout(() => setMode("static"), 900);
   }, []);
-  // salvaguarda de prazo: não se aplica com ?quality forçado (diagnóstico e testes), salvo ?failsafe
+  // salvaguarda de prazo: sempre activa (também com ?quality manual); só suspensa em navegadores automatizados
   stallRef.current = () => {
-    if (isTierForced() && !/[?&]failsafe\b/.test(window.location.search)) return;
+    if (guardsSuspended()) return;
     toStatic();
   };
   // nível de qualidade: nunca muda a meio da sequência (recompilar shaders congelava a animação);
   // se mesmo à resolução mínima o ritmo não chega, vai para a composição estática e fica
   // registado para a sessão (as visitas seguintes começam num nível mais baixo)
   const onDowngrade = useCallback(() => {
-    if (isTierForced()) return;
+    if (guardsSuspended()) return;
     rememberTierCap(lowerTier(tier));
     toStatic();
   }, [tier, toStatic]);
@@ -224,7 +224,7 @@ export function CinematicHero() {
   const [sceneKey] = useState(0);
   const onContextRestored = toStatic;
   const onUnacceptable = useCallback(() => {
-    if (!isTierForced()) toStatic();
+    if (!guardsSuspended()) toStatic();
   }, [toStatic]);
 
   return (

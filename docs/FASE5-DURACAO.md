@@ -16,7 +16,7 @@ Base: `17f19a4` (produção). Medições em Chromium + SwiftShader (sem GPU real
 | **Prazo máximo de 18,5 s**: se tudo estiver preparado, desliza (0,6 s, suave) para o estado final; se a GPU não preparou o estúdio, passa à composição final estática com fade (sem ecrã preto) | `heroPlayer.ts`, `CinematicHero.tsx` |
 | **Espera acumulada máxima de 3,5 s** por fases por preparar (antes: indefinida) → composição final estática | idem |
 | **8 s para o 1.º frame 3D**: senão composição final estática | `CinematicHero.tsx` |
-| Salvaguardas não se aplicam com `?quality=` forçado (diagnóstico e testes), salvo `?failsafe` | idem |
+| As salvaguardas estão **sempre activas em produção**, também com `?quality=` manual; só um navegador automatizado (`navigator.webdriver`) com qualidade forçada as suspende (testes em renderização por software) | `quality.ts`, `CinematicHero.tsx` |
 | "Deslize para descobrir" **removido durante a animação**; no fim (só ≥ 900 px, sem sobrepor botões) mostra "EXPLORE O SITE". Em ecrãs pequenos não aparece. O indicador de progresso e o botão "Saltar introdução" mantêm-se | `HeroOverlay.tsx`, `heroTimeline.ts` |
 | Fallback de imagens: todas as fotografias carregam de imediato (sem frames vazios) | `HeroFallback.tsx` |
 

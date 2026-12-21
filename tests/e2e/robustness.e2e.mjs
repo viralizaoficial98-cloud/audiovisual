@@ -466,7 +466,11 @@ await step("[duração] fallback de imagens (sem WebGL): 15–19 s, sem pausas, 
 await step("[duração] aparelho lento: com o 3D a chegar tarde, o cenário final fica visível em ≤ 19,5 s (composição estática com fade)", async () => {
   // atrasa 12 s todos os chunks carregados DEPOIS do load (a cena 3D e a timeline): o 3D não
   // desenha o 1.º frame a tempo → composição final estática, com título e botões
-  const { ctx, page, errors } = await newPage({ viewport: { width: 800, height: 450 } });
+  // navigator.webdriver=false: comporta-se como um visitante real com ?quality manual (as
+  // protecções estão activas; só os navegadores automatizados as suspendem)
+  const { ctx, page, errors } = await newPage({ viewport: { width: 800, height: 450 } }, () => {
+    Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false });
+  });
   let loaded = false;
   page.on("load", () => { loaded = true; });
   await page.route(/\/_next\/static\/chunks\/.*\.js/, async (route) => {
@@ -474,7 +478,7 @@ await step("[duração] aparelho lento: com o 3D a chegar tarde, o cenário fina
     await route.continue();
   });
   const t0 = Date.now();
-  await page.goto(URL + "?quality=low&intro=1&failsafe", { waitUntil: "domcontentloaded" });
+  await page.goto(URL + "?quality=low&intro=1", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.querySelectorAll("canvas:not([data-dust])").length === 0 && document.querySelectorAll("[data-hero-dynamic]").length === 0, null, { timeout: 40000, polling: 200 });
   const secs = (Date.now() - t0) / 1000;
   console.log(`   aparelho lento: composição final estática visível aos ${secs.toFixed(1)} s`);

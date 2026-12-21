@@ -70,6 +70,18 @@ export function isTierForced(): boolean {
   return /[?&]quality=(ultra|high|medium|low)\b/.test(window.location.search);
 }
 
+/**
+ * As protecções contra congelamentos e ecrãs pretos (prazo da sequência, descida de nível,
+ * desempenho inaceitável, perda de contexto) estão SEMPRE activas em produção — também quando a
+ * qualidade é escolhida manualmente (?quality=). A única excepção é um navegador automatizado
+ * (navigator.webdriver, ex.: Playwright) com a qualidade forçada: os testes precisam de ver a
+ * sequência 3D completa num renderizador por software, que seria considerado "lento".
+ */
+export function guardsSuspended(): boolean {
+  if (typeof window === "undefined") return false;
+  return isTierForced() && navigator.webdriver === true;
+}
+
 /** Características do aparelho (as que o navegador revela). */
 function device() {
   const nav = navigator as Navigator & { deviceMemory?: number };
