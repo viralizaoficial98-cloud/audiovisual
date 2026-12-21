@@ -12,7 +12,7 @@ Branch `claude/focused-meitner-pxcm22` · base `9d1cdc1`. Evidências visuais em
 | Ultrawide / 4K | interface minúscula | `rem` escala com a largura (≥ 1920 px, máx. 28 px) + tipografia `clamp()` com limites de largura |
 | Navegação lateral | sobrepunha-se à câmara 3D | só com largura ≥ 1280 e altura ≥ 700 |
 | Safe areas | ignoradas | `env(safe-area-inset-*)` no cabeçalho e no hero |
-| Regresso à home | a introdução (~18 s) tocava sempre | por sessão (`sessionStorage`): estado final + botões imediatos; botão **Rever introdução**; `?intro=1` força |
+| Regresso à home | a introdução (~18 s) tocava sempre | **Actualização posterior (fase 6):** a introdução volta a tocar desde o início em cada carregamento/F5 (sem `sessionStorage`); uma só vez; botões **Saltar/Rever introdução** |
 | Arranque do 3D | competia com o 1.º ecrã | só depois de `load` + idle (menos TBT/LCP em aparelhos modestos) |
 | Ligação lenta / "poupar dados" | carregava o 3D | composição estática (todos os botões) |
 | Testes | capturas sem congelar a animação | `tests/e2e/matrix.mjs`: sequência **pausada e posicionada**, 17 resoluções × 9 pontos, verificações automáticas |
