@@ -22,6 +22,7 @@ export function PackageCard({
   onReserve,
   href,
   delay = 0,
+  level = 4,
 }: {
   name: string;
   price: number;
@@ -35,7 +36,10 @@ export function PackageCard({
   onReserve?: () => void;
   href?: string;
   delay?: number;
+  /** nível do título (h3/h4) conforme os títulos que o antecedem na página */
+  level?: 3 | 4;
 }) {
+  const Heading = level === 3 ? "h3" : "h4";
   const Icon = icon === "photo" ? IconPhoto : IconVideo;
   const btnClass = cn("w-full", featured ? "btn-primary" : "btn-reserve btn-reserve-block");
   return (
@@ -45,7 +49,7 @@ export function PackageCard({
         <span className="package-icon flex h-12 w-12 items-center justify-center rounded-2xl">
           <Icon size={24} />
         </span>
-        <h4 className="mt-5 font-display text-xl font-semibold">{name}</h4>
+        <Heading className="mt-5 font-display text-xl font-semibold">{name}</Heading>
         <p className="mt-3 flex items-baseline gap-1">
           <span className="package-price font-display text-4xl font-extrabold tracking-tight">{formatKz(price).replace(" Kz", "")}</span>
           <span className="text-lg font-semibold opacity-75">Kz</span>

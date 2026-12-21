@@ -46,3 +46,10 @@ Preços, textos e FAQs vêm do que já existia no site e dos valores indicados p
 ## Testes
 
 `npm run lint` · `npm test` (unitários) · `npm run build` · `node tests/e2e/pages.e2e.mjs` (rotas, SEO, navegação, formulários, pacote pré-seleccionado, WhatsApp sem envio real, Select, larguras) · `node tests/e2e/hero.e2e.mjs` · `node tests/e2e/robustness.e2e.mjs` · `node tests/e2e/matrix.mjs` (17 resoluções) · `node tests/e2e/evidence7.mjs` (capturas em `docs/evidencias/fase7/`).
+
+## Auditoria final
+
+- **Acessibilidade (Lighthouse)**: `/fotografia` estava em 94 por (1) ordem de títulos inválida (h2 → h4 nos cartões de pacote) e (2) `<li>` dentro de `<ul role="note">`. Corrigido com o nível do título do `PackageCard` configurável e `role="note"` num contentor. Resultado: acessibilidade 100 em `/`, `/fotografia`, `/estudio`, `/podcast`, `/cobertura` e `/contactos` (mobile e desktop, lab).
+- **npm audit**: 1 crítica (`cross-spawn` 7.0.0–7.1.0, dependência transitiva de `cross-env` via `@react-three/drei`). Corrigida com `npm audit fix` (sem `--force`): só o `package-lock.json` mudou (`cross-spawn` 7.1.2). Resultado: 0 vulnerabilidades.
+- **Funcionalidade**: novo teste e2e percorre todas as páginas — links internos respondem 200, WhatsApp/externos com `rel=noopener`, número `244973581978` e e-mail correctos.
+- **Preços da fotografia** (testes unitários e e2e): Mínimo 10 → 25.000 Kz · Médio 20 → 50.000 Kz · Máximo 30 → 75.000 Kz; "edição incluída" visível em cada cartão e nos avisos da página.

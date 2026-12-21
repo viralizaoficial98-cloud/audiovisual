@@ -170,18 +170,21 @@ export function ServiceBooking({ service }: { service: BookableService }) {
                 ctaLabel={isPhoto ? `Reservar sessão — ${p.name}` : undefined}
                 onReserve={() => choose(p.id)}
                 delay={i * 90}
+                level={isPhoto ? 3 : 4}
               />
             ))}
           </ul>
 
           {isPhoto ? (
-            <ul className="notice mt-8 space-y-1.5 rounded-2xl p-5 text-sm font-medium" role="note">
-              {PHOTO_NOTES.map((n) => (
-                <li key={n} className="flex gap-2.5">
-                  <IconPhoto size={18} className="mt-0.5 shrink-0" /> {n}
-                </li>
-              ))}
-            </ul>
+            <div className="notice mt-8 rounded-2xl p-5 text-sm font-medium" role="note">
+              <ul className="space-y-1.5">
+                {PHOTO_NOTES.map((n) => (
+                  <li key={n} className="flex gap-2.5">
+                    <IconPhoto size={18} className="mt-0.5 shrink-0" /> {n}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : (
             <p className="text-muted mt-6 flex items-start gap-2 text-sm">
               <IconInfo size={18} className="mt-0.5 shrink-0" />

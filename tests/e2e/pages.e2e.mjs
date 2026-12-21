@@ -88,6 +88,28 @@ await step("[navegação] sitemap e robots", async () => {
   assert.ok(/sitemap/i.test(rb));
 });
 
+await step("[links] em todas as páginas: links internos respondem 200, WhatsApp/externos com rel noopener, mailto correcto", async () => {
+  const { ctx, page } = await open("/");
+  const seen = new Set();
+  for (const r of ROUTES) {
+    await page.goto(URL + (r === "/" ? "?quality=low" : r), { waitUntil: "domcontentloaded" });
+    const links = await page.locator("a[href]").evaluateAll((a) => a.map((x) => ({ href: x.getAttribute("href"), rel: x.rel, target: x.target })));
+    for (const l of links) {
+      if (l.href.startsWith("#")) continue;
+      if (/^https?:/.test(l.href)) {
+        assert.ok(/noopener/.test(l.rel) && l.target === "_blank", `${r}: externo sem noopener ${l.href}`);
+        if (l.href.includes("wa.me")) assert.ok(l.href.startsWith("https://wa.me/244973581978"), `${r}: número de WhatsApp ${l.href}`);
+      } else if (l.href.startsWith("mailto:")) assert.ok(l.href.startsWith("mailto:comercial@viralizahost.com"));
+      else seen.add(l.href.split("#")[0].split("?")[0]);
+    }
+  }
+  for (const h of seen) {
+    const res = await fetch(URL + h);
+    assert.equal(res.status, 200, `${h} → ${res.status}`);
+  }
+  await ctx.close();
+});
+
 // ---------- página inicial ----------
 await step("[inicial] sem formulário de pré-reserva nem campos; hero 3D presente", async () => {
   const { ctx, page } = await open("/?quality=low");
@@ -175,7 +197,7 @@ await step("[fotografia] cartões de foto e de vídeo usam o mesmo design (estil
       const b = c.querySelector("button");
       return {
         card: cs(c, ["paddingTop", "paddingLeft", "borderRadius", "backgroundImage", "borderTopWidth"]),
-        title: cs(c.querySelector("h4"), ["fontSize", "fontWeight", "fontFamily", "marginTop"]),
+        title: cs(c.querySelector("h3, h4"), ["fontSize", "fontWeight", "fontFamily", "marginTop"]),
         price: cs(price, ["fontSize", "fontWeight", "fontFamily", "letterSpacing"]),
         li: cs(c.querySelector("li"), ["fontSize", "gap"]),
         btn: cs(b, ["fontSize", "fontWeight", "letterSpacing", "textTransform", "borderRadius", "paddingTop", "backgroundColor", "color"]),
