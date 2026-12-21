@@ -585,3 +585,34 @@ html[data-hero="static"] [data-hero-dynamic] { display: none; }
 .faq-plus { display: inline-flex; height: 2rem; width: 2rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; background: var(--color-coal); color: var(--color-brand); font-size: 1.25rem; transition: transform 0.25s; }
 .faq[open] .faq-plus { transform: rotate(45deg); }
 .benefit-icon { background: var(--color-coal); color: var(--color-brand); }
+
+/* =====================================================================
+   CARROSSEL DE SERVIÇOS (src/components/sections/ServicesCarousel.tsx)
+   4 cartões (≥1280), 3 (≥1024), 2 (≥640), 1 (telemóvel); sem barra de scroll.
+   ===================================================================== */
+.svc-view {
+  overflow: hidden;
+  container-type: inline-size;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  /* folga para a elevação e a sombra dos cartões não serem cortadas */
+  padding: 0.75rem 0 2rem;
+  margin: -0.75rem 0 -2rem;
+}
+.svc-view:active { cursor: grabbing; }
+.svc-track { --n: 1; --gap: 1.25rem; display: flex; gap: var(--gap); margin: 0; padding: 0; list-style: none; will-change: transform; }
+.svc-item { flex: 0 0 calc((100cqw - (var(--n) - 1) * var(--gap)) / var(--n)); display: flex; min-width: 0; }
+@media (min-width: 640px) { .svc-track { --n: 2; } }
+@media (min-width: 1024px) { .svc-track { --n: 3; } }
+@media (min-width: 1280px) { .svc-track { --n: 4; } }
+.svc-btn {
+  display: inline-flex; height: 3rem; width: 3rem; align-items: center; justify-content: center; border-radius: 9999px;
+  background: #FCBE09; color: #111; border: 1px solid #FCBE09; box-shadow: 0 10px 24px -12px rgb(252 190 9 / 0.9);
+  transition: background-color 0.25s, color 0.25s, transform 0.25s;
+}
+.svc-btn:hover { background: #111; color: #FCBE09; transform: translateY(-2px); }
+.svc-btn:active { transform: translateY(0); }
+.svc-btn-ghost { background: transparent; color: #111; border-color: rgb(37 37 37 / 0.35); box-shadow: none; }
+.svc-btn-ghost:hover { background: #111; color: #FCBE09; border-color: #111; }

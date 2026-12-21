@@ -53,3 +53,15 @@ Preços, textos e FAQs vêm do que já existia no site e dos valores indicados p
 - **npm audit**: 1 crítica (`cross-spawn` 7.0.0–7.1.0, dependência transitiva de `cross-env` via `@react-three/drei`). Corrigida com `npm audit fix` (sem `--force`): só o `package-lock.json` mudou (`cross-spawn` 7.1.2). Resultado: 0 vulnerabilidades.
 - **Funcionalidade**: novo teste e2e percorre todas as páginas — links internos respondem 200, WhatsApp/externos com `rel=noopener`, número `244973581978` e e-mail correctos.
 - **Preços da fotografia** (testes unitários e e2e): Mínimo 10 → 25.000 Kz · Médio 20 → 50.000 Kz · Máximo 30 → 75.000 Kz; "edição incluída" visível em cada cartão e nos avisos da página.
+
+## Carrossel de serviços (página inicial)
+
+Os sete serviços estão numa única linha, num carrossel infinito e automático (`src/components/sections/ServicesCarousel.tsx`, sem dependências).
+
+- **Cartões visíveis** (por largura): <640 px → 1 · ≥640 → 2 · ≥1024 → 3 · ≥1280 → 4. Mesma altura, botões alinhados, sem barra de scroll.
+- **Movimento**: ~36 px/s, da direita para a esquerda, em loop sem saltos (carril periódico com cópia inerte dos cartões). Arranca e pára com rampa suave.
+- **Controlos** no canto superior direito, acima dos cartões: pausar/retomar, anterior e seguinte (círculos de 48 px, `#FCBE09`). As setas avançam/recuam um cartão; depois retoma-se sozinho, salvo se o utilizador pausou.
+- **Pausas automáticas**: rato sobre os cartões, foco por teclado, secção fora do ecrã, separador escondido. Movimento reduzido → sem animação (as setas continuam). Sem `requestAnimationFrame` em repouso.
+- **Interacção**: deslizar (toque/rato) sem seguir a ligação por engano; ←/→ com o foco no carrossel; Tab mantém o cartão focado visível.
+- **Hero 3D**: não foi tocado; o carrossel só corre quando visível.
+- Testes: `tests/e2e/carousel.e2e.mjs` (16) e `tests/e2e/carousel-matrix.mjs` (17 resoluções); capturas em `docs/evidencias/carrossel/`.
