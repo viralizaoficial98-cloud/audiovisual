@@ -1,0 +1,4 @@
+   reprodução completa em 17s (SwiftShader, sem GPU); luminância média 49.4, pixéis claros 31%
+   WebGL (software): 15.7 s (1.º progresso → fim)
+   fallback: 16.5 s
+   aparelho lento: composição final estática visível aos 9.2 s
