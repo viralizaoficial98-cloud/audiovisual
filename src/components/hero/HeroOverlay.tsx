@@ -38,6 +38,7 @@ export function HeroOverlay({ onSkip, pending = false }: { onSkip: () => void; p
   const mobileBar = useRef<HTMLDivElement>(null);
   const chapterRefs = useRef<Array<HTMLLIElement | null>>([]);
   const skipRef = useRef<HTMLButtonElement>(null);
+  const hintRef = useRef<HTMLDivElement>(null);
 
   // indicador de capítulos e botão "saltar" — actualizados sem re-render
   useEffect(() => {
@@ -52,6 +53,8 @@ export function HeroOverlay({ onSkip, pending = false }: { onSkip: () => void; p
         el.dataset.active = on ? "true" : "false";
         el.dataset.done = p >= k.end ? "true" : "false";
       });
+      const hint = hintRef.current;
+      if (hint) hint.dataset.show = p > 0.995 ? "true" : "false";
       const sk = skipRef.current;
       if (sk) {
         const end = p > 0.995;
@@ -87,8 +90,10 @@ export function HeroOverlay({ onSkip, pending = false }: { onSkip: () => void; p
         </p>
       </div>
 
-      {/* indicador de scroll */}
-      <div data-scroll-hint className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 squat:hidden min-[900px]:right-14 min-[900px]:left-auto min-[900px]:translate-x-0 md:bottom-10">
+      {/* convite a explorar: só depois de a sequência automática terminar (durante a animação
+          "deslize" confundia — não é preciso fazer nada para a ver). Escondido em ecrãs pequenos,
+          onde os botões ocupam o fundo. */}
+      <div ref={hintRef} data-scroll-hint aria-hidden className="pointer-events-none absolute right-14 bottom-10 hidden flex-col items-center gap-2 opacity-0 transition-opacity duration-700 data-[show=true]:opacity-100 min-[900px]:flex squat:hidden">
         <ScrollBadge />
       </div>
 
@@ -186,7 +191,7 @@ export function HeroOverlay({ onSkip, pending = false }: { onSkip: () => void; p
   );
 }
 
-/** Selo circular rotativo "DESLIZE PARA DESCOBRIR". */
+/** Selo circular rotativo "EXPLORE O SITE" (só no fim da sequência). */
 function ScrollBadge() {
   return (
     <div className="relative h-24 w-24 md:h-28 md:w-28">
@@ -195,7 +200,7 @@ function ScrollBadge() {
           <path id="circlePath" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
         </defs>
         <text fill="currentColor" className="text-white/80" style={{ fontSize: 10.5, letterSpacing: "0.32em", fontWeight: 600 }}>
-          <textPath href="#circlePath">DESLIZE PARA DESCOBRIR • DESLIZE PARA DESCOBRIR •</textPath>
+          <textPath href="#circlePath">EXPLORE O SITE • EXPLORE O SITE • EXPLORE O SITE •</textPath>
         </text>
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
@@ -203,7 +208,6 @@ function ScrollBadge() {
           <span className="animate-scroll-dot h-2 w-1 rounded-full bg-brand" />
         </span>
       </div>
-      <span className="sr-only">Deslize para descobrir</span>
     </div>
   );
 }

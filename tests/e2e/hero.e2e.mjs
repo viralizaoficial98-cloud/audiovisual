@@ -62,7 +62,9 @@ for (const vp of [
 
   await step(`${tag} abre no banner com a câmara desmontada; o título de abertura fica legível`, async () => {
     assert.equal(await page.evaluate(() => window.scrollY), 0);
-    assert.ok((await progress(page)) < 0.02, "a montagem ainda não começou (pausa no título)");
+    // o relógio da sequência é o tempo real (aparelhos lentos não a alongam): em máquinas lentas a
+    // verificação pode chegar já depois do início da montagem → tolerância de ~0,8 s de animação
+    assert.ok((await progress(page)) < 0.05, "a montagem ainda não começou (pausa no título)");
     assert.ok(await page.locator("canvas:not([data-dust])").isVisible());
     // a câmara é montada em 3D: nenhuma fotografia da câmara (slide) no banner
     assert.equal(await page.locator('#inicio img[src*="/images/camera/"]').count(), 0, "sem slides de fotografias da câmara");

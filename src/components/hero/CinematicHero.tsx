@@ -50,6 +50,7 @@ export function CinematicHero() {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const player = useRef<HeroPlayer | null>(null);
+  const stallRef = useRef<(() => void) | null>(null);
   const [mode, setMode] = useState<Mode>("pending");
   const [tier, setTier] = useState<QualityTier>("medium");
   const [ready, setReady] = useState(false);
@@ -112,7 +113,7 @@ export function CinematicHero() {
     loadTimeline().then(([{ buildHeroTimeline }, { createHeroPlayer }]) => {
       if (cancelled) return;
       const tl = buildHeroTimeline(stg);
-      const pl = createHeroPlayer(tl, { gated: mode === "webgl" });
+      const pl = createHeroPlayer(tl, { gated: mode === "webgl", onStall: () => stallRef.current?.() });
       player.current = pl;
       const seen = introSeen();
       if (seen) {
@@ -139,6 +140,14 @@ export function CinematicHero() {
       teardown();
     };
   }, [mode]);
+
+  // a cena 3D não chegou a desenhar o 1.º frame em 8 s (rede/aparelho lentos): em vez de deixar o
+  // visitante à espera, passa já à composição final (transição suave, botões a funcionar)
+  useEffect(() => {
+    if (mode !== "webgl" || ready) return;
+    const t = window.setTimeout(() => stallRef.current?.(), 8000);
+    return () => window.clearTimeout(t);
+  }, [mode, ready]);
 
   // a cena 3D desenhou o 1.º frame real → a sequência começa
   useEffect(() => {
@@ -198,6 +207,11 @@ export function CinematicHero() {
     player.current?.skip(); // textos no estado final
     window.setTimeout(() => setMode("static"), 900);
   }, []);
+  // salvaguarda de prazo: não se aplica com ?quality forçado (diagnóstico e testes), salvo ?failsafe
+  stallRef.current = () => {
+    if (isTierForced() && !/[?&]failsafe\b/.test(window.location.search)) return;
+    toStatic();
+  };
   // nível de qualidade: nunca muda a meio da sequência (recompilar shaders congelava a animação);
   // se mesmo à resolução mínima o ritmo não chega, vai para a composição estática e fica
   // registado para a sessão (as visitas seguintes começam num nível mais baixo)
