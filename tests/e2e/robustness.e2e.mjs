@@ -511,6 +511,47 @@ await step("[deslize] sem convite a fazer scroll durante a animação automátic
   }
 });
 
+
+// 9 — actualizar a página (F5): a introdução recomeça sempre; uma só vez por carregamento
+for (const mode of ["webgl", "fallback", "movimento reduzido"]) {
+  await step(`[actualizar] ${mode}: após ver a introdução, F5 recomeça desde o início; sem repetição contínua`, async () => {
+    const br = mode === "fallback" ? await chromium.launch({ args: ["--disable-webgl", "--disable-webgl2", "--disable-3d-apis"] }) : browser;
+    const ctx = await br.newContext({ viewport: { width: 640, height: 360 }, reducedMotion: mode === "movimento reduzido" ? "reduce" : "no-preference" });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    const url = URL + (mode === "webgl" ? "?quality=low" : "");
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    if (mode === "movimento reduzido") {
+      // movimento reduzido: composição estática, sem animação, antes e depois do F5
+      await page.waitForSelector("#hero-title");
+      assert.equal(await page.locator("canvas:not([data-dust])").count(), 0);
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForSelector("#hero-title");
+      assert.equal(await page.locator("canvas:not([data-dust])").count(), 0);
+      assert.equal(await page.evaluate(() => !!window.__viralizaPlayer), false, "sem leitor de animação");
+    } else {
+      await page.waitForFunction(() => window.__viralizaPlayer, null, { timeout: 120000 });
+      await page.evaluate(() => window.__viralizaPlayer.skip());
+      await page.waitForFunction(() => window.__viralizaHero.time >= 1);
+      assert.ok(await page.evaluate(() => !sessionStorage.getItem("viraliza:intro-seen")), "não há memória de sessão da introdução");
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => window.__viralizaPlayer, null, { timeout: 120000 });
+      assert.ok(await page.evaluate(() => window.__viralizaHero.time < 0.5), "recomeça desde o início");
+      await page.waitForFunction(() => window.__viralizaHero.time > 0.05, null, { timeout: 120000 });
+      assert.ok(await page.getByRole("button", { name: "Saltar introdução" }).isVisible());
+      // uma só vez: depois de terminar não volta a 0
+      await page.evaluate(() => window.__viralizaPlayer.skip());
+      await page.waitForTimeout(2500);
+      assert.equal(await page.evaluate(() => window.__viralizaHero.time), 1, "sem repetição contínua");
+      assert.ok(await page.getByRole("button", { name: "Rever introdução" }).isVisible());
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+    if (br !== browser) await br.close();
+  });
+}
+
 await browser.close();
 for (const r of results) console.log(r.join("  "));
 const failed = results.filter((r) => r[0] === "✘").length;

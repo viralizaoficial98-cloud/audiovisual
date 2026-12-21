@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { HeroPlayer } from "@/animation/heroPlayer";
-import { heroState, onHeroProgress } from "@/animation/heroState";
+import { heroState } from "@/animation/heroState";
 import { detectTier, detectWebGL, guardsSuspended, isSlowConnection, isTierForced, isWeakDevice, lowerTier, prefersReducedMotion, rememberTierCap, type QualityTier } from "@/lib/quality";
 import { SceneBoundary } from "./SceneBoundary";
 import { HeroOverlay } from "./HeroOverlay";
@@ -18,24 +18,6 @@ const HeroScene = dynamic(loadScene, { ssr: false, loading: () => null });
 const loadTimeline = () => Promise.all([import("@/animation/heroTimeline"), import("@/animation/heroPlayer")]);
 
 type Mode = "pending" | "webgl" | "fallback" | "static";
-
-/** A introdução já foi vista neste separador (sessão): ao regressar vai direta ao estado final. */
-const SEEN_KEY = "viraliza:intro-seen";
-const introSeen = () => {
-  try {
-    if (new URLSearchParams(window.location.search).get("intro") === "1") return false;
-    return window.sessionStorage.getItem(SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
-const markIntroSeen = () => {
-  try {
-    window.sessionStorage.setItem(SEEN_KEY, "1");
-  } catch {
-    /* modo privado / armazenamento bloqueado: a introdução volta a tocar, sem problema */
-  }
-};
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -55,17 +37,12 @@ export function CinematicHero() {
   const [tier, setTier] = useState<QualityTier>("medium");
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState(true);
-  // regresso na mesma sessão: o estado final (título e botões) aparece logo; a cena 3D surge por
-  // baixo de uma cortina escura assim que o estúdio está preparado na GPU
-  const [curtain, setCurtain] = useState(false);
-  const [resume, setResume] = useState(false);
   const [tlReady, setTlReady] = useState(false);
 
   // decide o modo no cliente: WebGL (todos os aparelhos capazes, desktop e mobile); sequência
   // de imagens (sem WebGL); ou composição final estática (movimento reduzido, ou aparelho que
   // não consegue reproduzir a animação adequadamente — pela capacidade real, não pela largura)
   useIsoLayoutEffect(() => {
-    setResume(introSeen());
     if (prefersReducedMotion()) return setMode("static");
     if (isSlowConnection() && !isTierForced()) return setMode("static");
     if (!detectWebGL()) return setMode("fallback");
@@ -115,19 +92,15 @@ export function CinematicHero() {
       const tl = buildHeroTimeline(stg);
       const pl = createHeroPlayer(tl, { gated: mode === "webgl", onStall: () => stallRef.current?.() });
       player.current = pl;
-      const seen = introSeen();
-      if (seen) {
-        pl.skip();
-        if (mode === "webgl") setCurtain(true);
-      } else if (mode === "fallback") {
+      // a introdução toca sempre desde o início em cada carregamento/actualização da página
+      // (sem memória de sessão); uma só vez, sem repetição contínua
+      if (mode === "fallback") {
         // sem WebGL não há nada a preparar: a sequência de imagens começa já
         pl.start();
       }
-      const offProgress = onHeroProgress((p) => p >= 0.999 && markIntroSeen());
       w.__viralizaPlayer = pl;
       setTlReady(true);
       teardown = () => {
-        offProgress();
         pl.destroy();
         tl.kill();
         player.current = null;
@@ -153,19 +126,6 @@ export function CinematicHero() {
   useEffect(() => {
     if (ready && tlReady) player.current?.start();
   }, [ready, tlReady, mode]);
-
-  // cortina de regresso: sobe quando o estúdio está preparado (ou ao fim de 20 s, em último caso)
-  useEffect(() => {
-    if (!curtain || !ready) return;
-    const t0 = performance.now();
-    const id = window.setInterval(() => {
-      if (heroState.prepared >= 2 || performance.now() - t0 > 20000) {
-        window.clearInterval(id);
-        requestAnimationFrame(() => requestAnimationFrame(() => setCurtain(false)));
-      }
-    }, 100);
-    return () => window.clearInterval(id);
-  }, [curtain, ready]);
 
   // visibilidade: o render WebGL pára fora do ecrã; a sequência pausa com < 35% visível
   useEffect(() => {
@@ -250,8 +210,7 @@ export function CinematicHero() {
         {fading && <StaticFade />}
         {/* partículas douradas em primeiro plano durante a montagem magnética */}
         {mode === "webgl" && <GoldParticles tier={tier} />}
-        {mode === "webgl" && <div aria-hidden className={`pointer-events-none absolute inset-0 z-[5] bg-ink transition-opacity duration-1000 ${curtain ? "opacity-100" : "opacity-0"}`} />}
-        <HeroOverlay onSkip={skip} pending={resume && !tlReady} />
+        <HeroOverlay onSkip={skip} />
         {mode !== "fallback" && <HeroLoader done={ready} />}
         <p className="sr-only">
           Animação de introdução: uma câmara profissional Viraliza é montada peça a peça, seguida do sistema de iluminação e da construção da sala

@@ -511,7 +511,7 @@ await step("[salvaguarda] desempenho inaceitável mesmo na qualidade mínima →
   await ctx.close();
 });
 
-await step("[sessão] depois de ver a introdução, regressar na mesma sessão mostra logo o estado final; \"Rever introdução\" repete-a", async () => {
+await step("[actualizar] F5 recomeça a introdução desde o início (sem memória de sessão); \"Saltar\" e \"Rever introdução\" funcionam", async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
   const errors = [];
@@ -521,18 +521,19 @@ await step("[sessão] depois de ver a introdução, regressar na mesma sessão m
   assert.ok((await progress(page)) < 0.5, "1.ª visita: a introdução toca");
   await page.getByRole("button", { name: "Saltar introdução" }).click();
   await page.waitForFunction(() => window.__viralizaHero.progress > 0.99);
-  // 2.ª visita (mesmo separador/sessão): estado final imediato, CTAs acessíveis
+  // actualizar a página (F5): a introdução recomeça sempre do princípio (sem memória de sessão)
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.waitForFunction(() => window.__viralizaHero && window.__viralizaHero.progress > 0.99, null, { timeout: 60000 });
-  assert.ok(await page.getByRole("link", { name: "Reservar sala de podcast" }).isVisible(), "CTA visível sem esperar pela cena 3D");
-  // repetir
+  await page.waitForFunction(() => window.__viralizaHero && window.__viralizaHero.progress < 0.5, null, { timeout: 60000 });
+  await page.waitForFunction(() => !document.querySelector("[data-hero-loader]"), null, { timeout: 120000 });
+  assert.ok((await progress(page)) < 0.5, "após F5 a introdução volta a tocar desde o início");
+  await page.waitForFunction(() => window.__viralizaHero.progress > 0.05, null, { timeout: 60000 });
+  assert.equal(await page.getByRole("button", { name: "Saltar introdução" }).count(), 1, "o botão de saltar está disponível");
+  // saltar → estado final; «Rever introdução» repete
+  await page.getByRole("button", { name: "Saltar introdução" }).click();
+  await page.waitForFunction(() => window.__viralizaHero.progress > 0.99);
   await page.getByRole("button", { name: "Rever introdução" }).click();
   await page.waitForFunction(() => window.__viralizaHero.progress < 0.05, null, { timeout: 5000 });
-  await page.waitForFunction(() => window.__viralizaHero.progress > 0.05, null, { timeout: 20000 });
-  // ?intro=1 ignora a memória da sessão
-  await page.goto(URL + "?quality=low&intro=1", { waitUntil: "domcontentloaded" });
-  await page.waitForTimeout(1500);
-  assert.ok((await progress(page)) < 0.5, "?intro=1 volta a tocar a introdução");
+  await page.waitForFunction(() => window.__viralizaHero.progress > 0.05, null, { timeout: 30000 });
   assert.deepEqual(errors, []);
   await ctx.close();
 });

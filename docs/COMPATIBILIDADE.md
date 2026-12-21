@@ -23,7 +23,7 @@ Repetir em **Safari iPhone**, **Safari macOS**, **Chrome Android**, **Firefox** 
 - [ ] A animação começa sozinha e percorre: câmara → luz → estúdio → revelação (~18 s) e termina sem loop.
 - [ ] Os títulos ("Tecnologia que…", "A luz certa…", "Um espaço preparado…", "Viraliza Audiovisual & Podcast") estão inteiros e legíveis, sem colidir com o cenário.
 - [ ] **Saltar introdução** vai ao estado final; depois o botão passa a **Rever introdução** e repete a animação.
-- [ ] Recarregar a página na mesma sessão mostra logo o estado final (sem repetir 18 s); `?intro=1` volta a tocá-la.
+- [ ] Recarregar a página (F5) recomeça a introdução desde o início (≈ 18 s), uma só vez; «Saltar»/«Rever introdução» funcionam.
 - [ ] Rodar o aparelho (vertical ↔ horizontal) a meio da animação não a reinicia nem parte o layout.
 - [ ] Em horizontal (altura ≤ 520 px): os dois botões do estado final estão inteiros e clicáveis.
 - [ ] Ecrãs com *notch*/barra inferior: nada fica sob as zonas seguras.
