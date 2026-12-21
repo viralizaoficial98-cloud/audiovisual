@@ -54,7 +54,7 @@ export function ContactForm() {
   return (
     <form onSubmit={submit} noValidate className="card grid gap-5 p-6 sm:grid-cols-2 md:p-8" aria-label="Formulário de contacto">
       <TextField label="Nome" name="name" autoComplete="name" value={d.name} onChange={(e) => set("name", e.target.value)} error={errors.name} />
-      <SelectField label="Assunto" name="subject" options={subjects} value={d.subject} onChange={(e) => set("subject", e.target.value)} />
+      <SelectField label="Assunto" name="subject" options={subjects} value={d.subject} onChange={(v) => set("subject", v)} />
       <TextField label="E-mail" name="email" type="email" autoComplete="email" value={d.email} onChange={(e) => set("email", e.target.value)} error={errors.email} />
       <TextField label="Telefone" name="phone" type="tel" optional autoComplete="tel" value={d.phone} onChange={(e) => set("phone", e.target.value)} error={errors.phone} />
       <TextArea label="Mensagem" name="message" rows={4} value={d.message} onChange={(e) => set("message", e.target.value)} error={errors.message} className="sm:col-span-2" />

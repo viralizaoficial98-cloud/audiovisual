@@ -2,12 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { estimatePodcast, formatDatePt, formatKz } from "@/lib/format";
 import { buildMessage, mailtoLink, whatsappLink } from "@/lib/whatsapp";
-import { isEmail, isFutureOrToday, isPhone, validateBooking, validateContact } from "@/lib/validation";
+import { isEmail, isFutureOrToday, isPhone, validateContact } from "@/lib/validation";
 import { clamp, ease, range, sampleKeys } from "@/animation/math";
 import { LIGHTS, PHASES, STUDIO_STEPS } from "@/animation/phases";
 import { CAMERA_KEYS } from "@/scene/CameraRig";
-import { RAW_DISCLAIMER, editPackages, planLabel, planPrice, rawRecording } from "@/content/pricing";
-import { bookingMessage } from "@/lib/booking";
+import { RAW_DISCLAIMER, editPackages, rawRecording } from "@/content/pricing";
+import { PHOTO_UNIT_PRICE, photoPackages } from "@/content/photography";
+import { findOffer, offersByService } from "@/content/offers";
+import { emptyReservation, reservationMessage, validateReservation } from "@/lib/reservation";
 
 test("preço da sala: 40.000 Kz por hora", () => {
   assert.equal(formatKz(estimatePodcast(1)), "40.000 Kz");
@@ -36,10 +38,10 @@ test("validações", () => {
   const today = new Date(2026, 10, 19);
   assert.ok(isFutureOrToday("2026-11-19", today));
   assert.ok(!isFutureOrToday("2026-11-18", today));
-  const ok = { name: "Ana Silva", company: "", phone: "923456789", email: "", date: "2099-01-01", time: "10:00", hours: 2, type: "Podcast em vídeo", participants: 2, notes: "" };
-  assert.deepEqual(validateBooking(ok), {});
-  const bad = validateBooking({ ...ok, name: "", hours: 0, date: "2000-01-01", time: "" });
-  assert.deepEqual(Object.keys(bad).sort(), ["date", "hours", "name", "time"]);
+  const ok = { ...emptyReservation("profissional"), name: "Ana Silva", phone: "923456789", date: "2099-01-01", time: "10:00" };
+  assert.deepEqual(validateReservation(ok), {});
+  const bad = validateReservation({ ...ok, name: "", date: "2000-01-01", time: "", offerId: "" });
+  assert.deepEqual(Object.keys(bad).sort(), ["date", "name", "offerId", "time"]);
   assert.ok(validateContact({ name: "Ana", email: "", phone: "", subject: "x", message: "olá olá olá" }).email);
 });
 
@@ -120,9 +122,6 @@ test("tabela de preços: gravação bruta e pacotes", () => {
     ["3 horas de gravação", 120000],
     ["Hora adicional", 40000],
   ]);
-  assert.equal(planPrice({ kind: "bruta" }, 1), 40000);
-  assert.equal(planPrice({ kind: "bruta" }, 3), 120000);
-  assert.equal(planPrice({ kind: "bruta" }, 0), 0);
   assert.deepEqual(editPackages.map((p) => [p.id, p.price, p.videos]), [
     ["essencial", 100000, 3],
     ["profissional", 200000, 6],
@@ -130,20 +129,37 @@ test("tabela de preços: gravação bruta e pacotes", () => {
     ["empresarial", 400000, 12],
   ]);
   assert.equal(editPackages.filter((p) => p.featured).map((p) => p.id).join(), "profissional");
-  // o preço do pacote nunca é multiplicado pelas horas
-  for (const h of [1, 2, 5]) assert.equal(planPrice({ kind: "pacote", id: "premium" }, h), 300000);
-  assert.equal(planLabel({ kind: "pacote", id: "essencial" }), "Pacote Essencial");
   assert.ok(RAW_DISCLAIMER.startsWith("Os valores apresentados incluem apenas a gravação bruta no estúdio."));
 });
 
-test("mensagem de pré-reserva por WhatsApp", () => {
-  const d = { name: "Ana", company: "", phone: "923456789", email: "", date: "2099-06-15", time: "10:30", hours: 4, type: "Podcast em vídeo", participants: 3, notes: "Dois convidados" };
-  const pkg = bookingMessage(d, { kind: "pacote", id: "profissional" });
-  for (const s of ["pré-reserva", "Ana", "923456789", "Pacote Profissional", "200.000 Kz (pacote)", "15/06/2099", "10:30", "3", "Dois convidados"]) assert.ok(pkg.includes(s), s);
-  assert.ok(!pkg.includes("800.000"));
-  const raw = bookingMessage({ ...d, hours: 2 }, { kind: "bruta" });
-  assert.ok(raw.includes("80.000 Kz"));
-  assert.ok(raw.includes("Gravação bruta"));
+const formatKzList = (a: number[]) => a.map(formatKz);
+
+test("fotografia: 10/20/30 fotografias a 2.500 Kz, edição incluída", () => {
+  assert.equal(PHOTO_UNIT_PRICE, 2500);
+  assert.deepEqual(photoPackages.map((p) => [p.id, p.photos, p.price]), [
+    ["minimo", 10, 25000],
+    ["medio", 20, 50000],
+    ["maximo", 30, 75000],
+  ]);
+  assert.deepEqual(formatKzList(photoPackages.map((p) => p.price)), ["25.000 Kz", "50.000 Kz", "75.000 Kz"]);
+  for (const o of offersByService.fotografia) assert.ok(o.includes.some((i) => /edição/i.test(i)), "edição incluída");
+});
+
+test("ofertas por serviço: estúdio e podcast partilham os preços; pacote não multiplica horas", () => {
+  assert.deepEqual(offersByService.estudio.map((o) => [o.id, o.price]), offersByService.podcast.map((o) => [o.id, o.price]));
+  assert.equal(findOffer("estudio", "bruta-2h")?.price, 80000);
+  assert.equal(findOffer("podcast", "premium")?.price, 300000);
+  assert.equal(findOffer("fotografia", "premium"), undefined);
+  assert.equal(findOffer("fotografia", "medio")?.price, 50000);
+});
+
+test("mensagem de reserva por WhatsApp: pedido, nunca confirmação", () => {
+  const d = { ...emptyReservation("medio"), name: "Ana Silva", phone: "923456789", date: "2099-06-15", time: "10:30", notes: "Retratos" };
+  const m = reservationMessage("fotografia", d);
+  for (const s of ["Pedido de reserva", "Sessão fotográfica", "Pacote Médio", "50.000 Kz", "20 fotografias editadas", "Ana Silva", "923456789", "15/06/2099", "10:30", "Retratos", "aguardo a confirmação"]) assert.ok(m.includes(s), s);
+  assert.ok(!/reserva confirmada/i.test(m));
+  const v = reservationMessage("estudio", { ...d, offerId: "profissional" });
+  assert.ok(v.includes("Pacote Profissional") && v.includes("200.000 Kz") && v.includes("6 vídeos editados"));
 });
 
 test("níveis de qualidade: ordem, descida e nunca abaixo de 'low'", async () => {

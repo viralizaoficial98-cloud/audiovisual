@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { site } from "@/config/site";
 import { whatsappLink } from "@/lib/whatsapp";
 import { ContactForm } from "@/components/forms/ContactForm";
@@ -18,10 +19,10 @@ export function Contact() {
     <section id="contactos" aria-labelledby="contactos-title" className="relative overflow-hidden px-5 py-24 md:px-10 md:py-36">
       <div className="pointer-events-none absolute -bottom-40 -left-40 h-[36rem] w-[36rem] rounded-full bg-brand/[0.18] blur-[120px]" aria-hidden />
       <div className="relative mx-auto grid max-w-[1400px] gap-14 lg:grid-cols-[1fr_1.1fr]">
-        <Reveal>
+        <Reveal className="min-w-0">
           <p className="eyebrow mb-5">
             <span className="h-px w-8 bg-brand" aria-hidden />
-            Contactos
+            Fale connosco
           </p>
           <h2 id="contactos-title" className="section-title">
             VIRALIZA <span className="mark-gold">AUDIOVISUAL &amp; PODCAST</span>
@@ -34,7 +35,7 @@ export function Contact() {
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center icon-chip rounded-xl">
                     <Icon size={20} />
                   </span>
-                  <span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
                     <span className="block text-[11px] font-semibold text-faint tracking-[0.2em] uppercase">{r.label}</span>
                     <span className="block text-base font-medium md:text-lg">{r.value}</span>
                   </span>
@@ -60,12 +61,12 @@ export function Contact() {
             <button type="button" className="btn-ghost" onClick={() => openQuote("geral")}>
               Pedir orçamento
             </button>
-            <a href="#reserva" className="btn-primary">
+            <Link href="/podcast#pacotes" className="btn-primary">
               Reservar estúdio
-            </a>
+            </Link>
           </div>
         </Reveal>
-        <Reveal delay={120}>
+        <Reveal delay={120} className="min-w-0">
           <ContactForm />
         </Reveal>
       </div>

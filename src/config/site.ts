@@ -8,7 +8,7 @@ export const site = {
   tagline: "Transformamos momentos em experiências memoráveis.",
   description:
     "Estúdio de podcast em Luanda, cobertura audiovisual de eventos corporativos, produção de vídeos institucionais, fotografia profissional e transmissões ao vivo em Angola.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://audiovisual.viralizahost.com").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://viralizastudio.com").replace(/\/$/, ""),
   institutionalUrl: "https://www.viralizahost.com",
   institutionalLabel: "www.viralizahost.com",
   email: "comercial@viralizahost.com",
@@ -28,9 +28,19 @@ export const site = {
 } as const;
 
 export const nav = [
-  { href: "#servicos", label: "Serviços" },
-  { href: "#estudio", label: "Estúdio" },
-  { href: "#eventos", label: "Eventos" },
-  { href: "#portfolio", label: "Portfólio" },
-  { href: "#contactos", label: "Contactos" },
+  { href: "/", label: "Início" },
+  { href: "/sobre", label: "Sobre" },
+  { href: "/estudio", label: "Estúdio" },
+  { href: "/podcast", label: "Podcast" },
+  { href: "/fotografia", label: "Fotografia" },
+  { href: "/cobertura", label: "Cobertura" },
+  { href: "/portfolio", label: "Portfólio" },
+  { href: "/contactos", label: "Contactos" },
+] as const;
+
+/** Outros serviços com página própria (rodapé e cartões). */
+export const moreServices = [
+  { href: "/producao-video", label: "Produção de vídeo" },
+  { href: "/transmissao-ao-vivo", label: "Transmissão ao vivo" },
+  { href: "/pos-producao", label: "Pós-produção" },
 ] as const;
