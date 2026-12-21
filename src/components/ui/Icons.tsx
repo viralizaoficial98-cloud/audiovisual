@@ -109,3 +109,13 @@ export const IconInfo = ({ size = 18, ...p }: P) => (
     <path d="M12 11v6M12 7.5v.5" />
   </svg>
 );
+export const IconChevron = ({ size = 20, dir = "right", ...p }: P & { dir?: "left" | "right" }) => (
+  <svg {...base(size, p)} style={dir === "left" ? { transform: "scaleX(-1)" } : undefined}>
+    <path d="M9 5l7 7-7 7" />
+  </svg>
+);
+export const IconPause = ({ size = 18, ...p }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden {...p}>
+    <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+  </svg>
+);
