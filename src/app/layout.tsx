@@ -7,7 +7,7 @@ import { HERO_PROBE_SCRIPT } from "@/lib/heroProbe";
 
 const title = "VIRALIZA Audiovisual & Podcast | Estúdio de Podcast em Luanda e Cobertura de Eventos";
 const description =
-  "Aluguer de sala de podcast em Luanda a partir de 40.000 Kz/hora, cobertura audiovisual de eventos corporativos, produção de vídeos institucionais, fotografia profissional e transmissões ao vivo em Angola.";
+  "Aluguer de sala de podcast em Luanda a partir de 40.000 Kz/hora, sessões de fotografia no estúdio a partir de 25.000 Kz, cobertura audiovisual de eventos corporativos, produção de vídeo e transmissões ao vivo em Angola.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
     "produção de vídeos institucionais",
     "filmagem de eventos em Luanda",
     "serviços de fotografia e vídeo",
+    "sessão fotográfica em estúdio Luanda",
     "produção audiovisual profissional",
     "transmissão ao vivo Angola",
     "Viraliza",
@@ -81,10 +82,19 @@ const jsonLd = {
           description: "Preço inicial de referência por hora, sujeito a confirmação",
         },
       },
+      {
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: "Sessão fotográfica no estúdio", areaServed: "Angola" },
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: 2500,
+          priceCurrency: site.podcast.currency,
+          description: "Por fotografia editada, edição incluída; sessões a partir de 10 fotografias",
+        },
+      },
       ...[
         "Cobertura de eventos corporativos",
         "Produção de vídeo",
-        "Fotografia profissional",
         "Transmissão ao vivo",
         "Produção e pós-produção",
         "Produção de podcasts",

@@ -1,11 +1,16 @@
-import { services } from "@/content/services";
-import { whatsappLink } from "@/lib/whatsapp";
-import { IconWhatsApp, serviceIcons } from "@/components/ui/Icons";
+import Image from "next/image";
+import Link from "next/link";
+import { podcast, estudio, fotografia, cobertura, producaoVideo, transmissao, posProducao, type ServicePage } from "@/content/pages";
+import { formatKz } from "@/lib/format";
+import { IconArrow } from "@/components/ui/Icons";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
 
+const cards: ServicePage[] = [podcast, estudio, fotografia, cobertura, producaoVideo, transmissao, posProducao];
+
+/** Resumo dos serviços na página inicial: cartões que encaminham para a página de cada serviço. */
 export function Services() {
   return (
-    <section id="servicos" aria-labelledby="servicos-title" className="relative px-5 py-24 md:px-10 md:py-36">
+    <section id="servicos" aria-labelledby="servicos-title" className="relative px-5 py-20 md:px-10 md:py-32">
       <div className="mx-auto max-w-[1400px]">
         <SectionHeading
           eyebrow="Serviços audiovisuais"
@@ -14,40 +19,39 @@ export function Services() {
               PRODUZIMOS EXPERIÊNCIAS. <span className="mark-gold">CONTAMOS HISTÓRIAS.</span>
             </span>
           }
-          intro="Equipa, equipamento e processo para empresas e instituições que precisam de comunicar com qualidade profissional em Angola."
+          intro="Podcast, vídeo, fotografia e eventos para empresas e instituições em Angola. Escolha o serviço e veja preços e pacotes."
         />
-        <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {services.map((s, i) => {
-            const Icon = serviceIcons[s.icon];
-            const msg = `Olá, VIRALIZA! Gostaria de pedir um orçamento para: ${s.title}.`;
-            return (
-              <Reveal as="li" key={s.id} delay={(i % 3) * 90} className="h-full">
-                <article id={s.id} className="card group relative flex h-full flex-col overflow-hidden p-7 transition-[border-color,transform] duration-500 hover:-translate-y-1 hover:border-[#c79c00] md:p-8">
-                  <div className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-brand/25 opacity-0 blur-3xl transition-opacity duration-700 group-hover:opacity-100" aria-hidden />
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-14 w-14 items-center justify-center icon-chip rounded-2xl">
-                      <Icon size={26} />
-                    </span>
-                    <span className="font-display text-faint text-sm">0{i + 1}</span>
-                  </div>
-                  <h3 className="mt-7 font-display text-2xl leading-tight font-semibold">{s.title}</h3>
-                  <p className="mt-3 text-sm text-muted leading-relaxed">{s.summary}</p>
-                  <ul className="mt-6 flex flex-wrap gap-2">
-                    {s.items.map((it) => (
-                      <li key={it} className="chip rounded-full px-3 py-1.5 text-xs">
-                        {it}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-auto pt-8">
-                    <a href={whatsappLink(msg)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.12em] text-coal uppercase underline decoration-brand decoration-2 underline-offset-[6px] transition hover:gap-3">
-                      <IconWhatsApp /> Solicitar orçamento
-                    </a>
-                  </div>
-                </article>
-              </Reveal>
-            );
-          })}
+        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {cards.map((s, i) => (
+            <Reveal as="li" key={s.slug} delay={(i % 4) * 80} className="h-full">
+              <article className="card group relative flex h-full flex-col overflow-hidden transition-[border-color,transform] duration-500 hover:-translate-y-1 hover:border-[#c79c00]" data-service={s.slug}>
+                <div className="relative aspect-[16/10] overflow-hidden">
+                  <Image src={s.heroImage} alt="" fill sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="font-display text-xl leading-tight font-semibold">
+                    <Link href={s.path} className="after:absolute after:inset-0 after:content-['']">
+                      {s.name}
+                    </Link>
+                  </h3>
+                  <p className="text-muted mt-3 text-sm leading-relaxed">{s.heroText}</p>
+                  <p className="mt-5 text-sm" data-from>
+                    {s.from ? (
+                      <>
+                        <span className="text-faint text-[11px] font-semibold tracking-[0.2em] uppercase">A partir de </span>
+                        <strong className="font-display text-lg">{formatKz(s.from.price)}</strong> <span className="text-muted">{s.from.unit}</span>
+                      </>
+                    ) : (
+                      <span className="text-muted">Preço sob orçamento</span>
+                    )}
+                  </p>
+                  <span className="mt-auto inline-flex items-center gap-2 pt-6 text-[13px] font-semibold tracking-[0.12em] uppercase underline decoration-brand decoration-2 underline-offset-[6px] transition group-hover:gap-3">
+                    Ver serviço <IconArrow />
+                  </span>
+                </div>
+              </article>
+            </Reveal>
+          ))}
         </ul>
       </div>
     </section>

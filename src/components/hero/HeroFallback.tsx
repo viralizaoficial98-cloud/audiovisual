@@ -6,7 +6,7 @@ import { onHeroProgress } from "@/animation/heroState";
 import { range } from "@/animation/math";
 import { site } from "@/config/site";
 import { formatKz } from "@/lib/format";
-import { openQuote } from "@/components/forms/quoteBus";
+import Link from "next/link";
 
 /**
  * FALLBACK sem WebGL: sequência de renders conceptuais sincronizada com o scroll.
@@ -75,12 +75,12 @@ export function StaticHero({ ssr = false }: { ssr?: boolean }) {
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-base text-white/80 md:text-xl">Transformamos momentos em experiências memoráveis.</p>
         <div className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
-          <a href="#reserva" className="btn-primary">
+          <Link href="/podcast#pacotes" className="btn-primary">
             Reservar sala de podcast
-          </a>
-          <button type="button" onClick={() => openQuote("evento")} className="btn-ghost">
+          </Link>
+          <Link href="/cobertura" className="btn-ghost">
             Solicitar cobertura de evento
-          </button>
+          </Link>
         </div>
         <p className="mt-4 text-xs text-white/60">
           Sala de podcast a partir de <strong className="text-white">{formatKz(site.podcast.hourlyRate)}</strong> / hora · Imagem: visualização conceptual

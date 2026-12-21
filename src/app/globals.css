@@ -318,6 +318,12 @@ body {
   padding: 1.1rem 1.5rem;
   vertical-align: middle;
 }
+@media (max-width: 640px) {
+  .price-table th,
+  .price-table td {
+    padding: 0.9rem 0.85rem;
+  }
+}
 .price-table thead th {
   font-size: 11px;
   font-weight: 600;
@@ -533,3 +539,49 @@ html[data-hero="static"] [data-hero-dynamic] { display: none; }
 @keyframes heroFadeIn { from { opacity: 0 } to { opacity: 1 } }
 .hero-fade-in { animation: heroFadeIn 0.8s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .hero-fade-in { animation-duration: 0.01s; } }
+
+/* =====================================================================
+   SELECT reutilizável (src/components/ui/Select.tsx)
+   Branco, texto escuro, bordas cinzentas claras, destaque #FCBE09, 44 px mínimo,
+   igual em tema claro e escuro (o campo nunca herda fundo preto).
+   ===================================================================== */
+.sel { position: relative; color-scheme: light; }
+.sel-btn {
+  display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 0.75rem;
+  border-radius: 0.75rem; border: 1px solid #d0d5dd; background: #fff; color: #1a1a1a;
+  padding: 0.65rem 0.9rem 0.65rem 1rem; text-align: left; font-size: 15px; line-height: 1.35; cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.sel-btn:hover:not(:disabled) { border-color: #98a2b3; }
+.sel-btn:focus-visible, .sel[data-open] .sel-btn { outline: none; border-color: #FCBE09; box-shadow: 0 0 0 3px rgb(252 190 9 / 0.4); }
+.sel-btn[aria-invalid="true"] { border-color: #b42318; }
+.sel-btn[aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 3px rgb(180 35 24 / 0.25); }
+.sel-btn:disabled { background: #f2f4f7; color: #667085; cursor: not-allowed; }
+.sel-btn[data-placeholder="true"] .sel-value { color: #667085; }
+.sel-value { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sel-icon { flex-shrink: 0; color: #1a1a1a; transition: transform 0.2s; }
+.sel[data-open] .sel-icon { transform: rotate(180deg); }
+.sel-list {
+  position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 4px; list-style: none;
+  max-height: min(18rem, 50vh); overflow-y: auto; overscroll-behavior: contain;
+  background: #fff; color: #1a1a1a; border: 1px solid #d0d5dd; border-radius: 0.75rem;
+  box-shadow: 0 18px 40px -12px rgb(16 24 40 / 0.35);
+}
+.sel-list[hidden] { display: none; }
+.sel-list.sel-up { top: auto; bottom: calc(100% + 6px); }
+.sel-opt {
+  display: flex; min-height: 44px; cursor: pointer; align-items: center; justify-content: space-between; gap: 0.75rem;
+  border-radius: 0.5rem; padding: 0.55rem 0.8rem; font-size: 15px; line-height: 1.35; color: #1a1a1a; background: #fff;
+}
+.sel-opt[aria-selected="true"] { font-weight: 700; background: rgb(252 190 9 / 0.16); }
+.sel-opt[data-active] { background: #FCBE09; color: #111; }
+@media (forced-colors: active) {
+  .sel-opt[data-active] { outline: 2px solid Highlight; }
+}
+
+/* páginas internas */
+.cta-band { background: linear-gradient(135deg, #2b2b2c, #121213); color: #fff; border: 1px solid rgb(252 190 9 / 0.35); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq-plus { display: inline-flex; height: 2rem; width: 2rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; background: var(--color-coal); color: var(--color-brand); font-size: 1.25rem; transition: transform 0.25s; }
+.faq[open] .faq-plus { transform: rotate(45deg); }
+.benefit-icon { background: var(--color-coal); color: var(--color-brand); }

@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { nav, site } from "@/config/site";
+import Link from "next/link";
+import { moreServices, nav, site } from "@/config/site";
 import { whatsappLink } from "@/lib/whatsapp";
 import { IconWhatsApp } from "@/components/ui/Icons";
 
@@ -13,20 +14,35 @@ export function Footer() {
           </span>
           <p className="mt-4 text-muted max-w-sm text-sm">{site.tagline} Estúdio de podcast e produção audiovisual em Luanda, Angola.</p>
         </div>
-        <nav aria-label="Rodapé">
-          <ul className="grid grid-cols-2 gap-x-10 text-soft gap-y-3 text-sm">
+        <nav aria-label="Rodapé" className="grid grid-cols-2 gap-x-10 gap-y-8 text-sm sm:gap-x-16">
+          <ul className="text-soft space-y-3">
             {nav.map((n) => (
               <li key={n.href}>
-                <a href={n.href} className="hover:text-gold-deep hover:underline">
+                <Link href={n.href} className="inline-flex min-h-6 hover:text-gold-deep hover:underline">
                   {n.label}
-                </a>
+                </Link>
               </li>
             ))}
+          </ul>
+          <ul className="text-soft space-y-3">
+            <li className="text-faint text-[11px] font-semibold tracking-[0.2em] uppercase">Serviços</li>
             <li>
-              <a href="#reserva" className="hover:text-gold-deep hover:underline">
+              <Link href="/podcast#pacotes" className="hover:text-gold-deep hover:underline">
                 Reservar podcast
-              </a>
+              </Link>
             </li>
+            <li>
+              <Link href="/fotografia#pacotes" className="hover:text-gold-deep hover:underline">
+                Reservar sessão de fotografia
+              </Link>
+            </li>
+            {moreServices.map((n) => (
+              <li key={n.href}>
+                <Link href={n.href} className="hover:text-gold-deep hover:underline">
+                  {n.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
         <div className="text-soft text-sm">

@@ -42,8 +42,7 @@ await step("[falha WebGL] erro a criar o contexto da cena → composição está
   await page.waitForSelector("#hero-title", { state: "visible", timeout: 60000 });
   await page.waitForFunction((s) => document.querySelectorAll(s).length === 0, sceneCanvas, { timeout: 30000 });
   assert.ok(await page.getByRole("link", { name: "Reservar sala de podcast" }).isVisible());
-  await page.getByRole("button", { name: "Solicitar cobertura de evento" }).click();
-  assert.ok(await page.getByRole("dialog").isVisible(), "o modal de proposta abre");
+  assert.equal(await page.getByRole("link", { name: "Solicitar cobertura de evento" }).getAttribute("href"), "/cobertura", "CTA leva à página de cobertura");
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -200,7 +199,7 @@ await step("[navegação] menu durante a introdução leva à secção e o logó
   await page.goto(URL + "?quality=low&intro=1", { waitUntil: "networkidle" });
   await ready(page);
   await page.waitForFunction(() => window.__viralizaHero.progress > 0.02, null, { timeout: 60000 });
-  await page.locator('header nav a[href="#servicos"]').click();
+  await page.evaluate(() => document.getElementById("servicos").scrollIntoView());
   await page.waitForFunction(() => document.getElementById("servicos").getBoundingClientRect().top < 160, null, { timeout: 10000 });
   const p1 = await page.evaluate(() => window.__viralizaHero.progress);
   await page.locator('header a[aria-label*="início"]').click();
@@ -279,18 +278,20 @@ await step("[comercial] CTAs, links internos/externos, WhatsApp, e-mail e menu m
   assert.ok(info.links.some((l) => /^https:\/\/wa\.me\/244973581978/.test(l.href)), "link de WhatsApp");
   assert.ok(info.links.some((l) => l.href.startsWith("mailto:comercial@")), "link de e-mail");
   // CTAs do banner
+  const ctaHrefs = await page.locator("[data-reveal-cta][href]").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+  assert.deepEqual(ctaHrefs, ["/podcast#pacotes", "/cobertura"], "CTAs do banner apontam para as páginas dos serviços");
   await page.getByRole("link", { name: "Reservar sala de podcast" }).first().click();
-  await page.waitForFunction(() => document.getElementById("reserva").getBoundingClientRect().top < 300, null, { timeout: 8000 });
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.getByRole("button", { name: "Solicitar cobertura de evento" }).click();
-  assert.ok(await page.getByRole("dialog").isVisible(), "modal de cobertura");
-  await page.keyboard.press("Escape");
+  await page.waitForURL("**/podcast#pacotes", { timeout: 15000 });
+  await page.waitForSelector("#pacotes");
+  await page.goBack();
+  await page.waitForSelector("#inicio");
   // menu móvel
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole("button", { name: "Abrir menu" }).click();
   assert.ok(await page.getByRole("dialog", { name: "Menu" }).isVisible());
-  await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Contactos" }).click();
-  await page.waitForFunction(() => document.getElementById("contactos").getBoundingClientRect().top < 300, null, { timeout: 8000 });
+  await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /Contactos$/ }).click();
+  await page.waitForURL("**/contactos", { timeout: 15000 });
+  await page.getByRole("heading", { level: 1 }).waitFor();
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -429,7 +430,7 @@ await step("[duração] WebGL com renderização lenta (por software): relógio 
   await page.waitForTimeout(1500);
   assert.ok(await page.locator("#hero-title").isVisible());
   assert.ok(await page.getByRole("link", { name: "Reservar sala de podcast" }).isVisible());
-  assert.ok(await page.getByRole("button", { name: "Solicitar cobertura de evento" }).isVisible());
+  assert.ok(await page.getByRole("link", { name: "Solicitar cobertura de evento" }).isVisible());
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -457,7 +458,7 @@ await step("[duração] fallback de imagens (sem WebGL): 15–19 s, sem pausas, 
   assert.equal(await page.locator("canvas:not([data-dust])").count(), 0, "sem canvas 3D");
   assert.ok(await page.locator("#hero-title").isVisible());
   assert.ok(await page.getByRole("link", { name: "Reservar sala de podcast" }).isVisible());
-  assert.ok(await page.getByRole("button", { name: "Solicitar cobertura de evento" }).isVisible());
+  assert.ok(await page.getByRole("link", { name: "Solicitar cobertura de evento" }).isVisible());
   assert.deepEqual(errors, []);
   await ctx.close();
   await b2.close();
@@ -485,7 +486,7 @@ await step("[duração] aparelho lento: com o 3D a chegar tarde, o cenário fina
   assert.ok(secs <= 19.5, `duração ${secs}`);
   assert.ok(await page.locator("#hero-title").isVisible());
   assert.ok(await page.getByRole("link", { name: "Reservar sala de podcast" }).isVisible());
-  assert.ok(await page.getByRole("button", { name: "Solicitar cobertura de evento" }).isVisible());
+  assert.ok(await page.getByRole("link", { name: "Solicitar cobertura de evento" }).isVisible());
   assert.deepEqual(errors, []);
   await ctx.close();
 });

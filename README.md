@@ -259,3 +259,5 @@ src/
   lib/         formatação, validação, WhatsApp, qualidade
 tests/         unitários (tsx --test) e e2e (Playwright)
 ```
+
+- [Fase 7 — plataforma multipágina](docs/FASE7-MULTIPAGINA.md)

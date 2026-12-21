@@ -9,13 +9,13 @@ export function WhatsAppFab() {
   const [show, setShow] = useState(false);
   useEffect(() => {
     // limite medido só no início e em resize (não em cada evento de scroll)
-    let limit = Infinity;
+    let limit = -1;
     const measure = () => {
       const hero = document.getElementById("inicio");
-      limit = hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight * 0.5 : Infinity;
+      limit = hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight * 0.5 : -1; // sem banner (páginas internas): sempre visível
       on();
     };
-    const on = () => setShow(window.scrollY > limit);
+    const on = () => setShow(limit < 0 || window.scrollY > limit);
     measure();
     window.addEventListener("scroll", on, { passive: true });
     // volta a medir quando o layout muda (resize, modo estático do banner, imagens…)

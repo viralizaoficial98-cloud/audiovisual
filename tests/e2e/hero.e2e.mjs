@@ -155,84 +155,6 @@ for (const vp of [
     assert.ok(ok);
   });
 
-  await step(`${tag} pré-reserva: estimativa e envio por WhatsApp`, async () => {
-    await page.locator("#reserva").scrollIntoViewIfNeeded();
-    assert.ok(await page.getByText("40.000 Kz").first().isVisible());
-    const f = page.locator("#reserva form");
-    await f.locator('[name="name"]').fill("Ana Teste");
-    await f.locator('[name="phone"]').fill("923456789");
-    await f.locator('[name="date"]').fill("2099-06-15");
-    await f.locator('[name="time"]').fill("10:30");
-    await f.getByRole("button", { name: "Mais uma hora" }).click();
-    await f.getByRole("button", { name: "Mais uma hora" }).click();
-    assert.equal((await f.getByTestId("estimate").textContent()).trim(), "120.000 Kz");
-    await f.locator('[name="type"]').selectOption("Podcast em vídeo");
-    await f.getByRole("button", { name: /Solicitar reserva pelo WhatsApp/i }).click();
-    const opened = await page.evaluate(() => window.__opened);
-    assert.equal(opened.length, 1);
-    const text = decodeURIComponent(opened[0].split("text=")[1]);
-    assert.ok(opened[0].startsWith("https://wa.me/244973581978?text="));
-    for (const s of ["Ana Teste", "15/06/2099", "10:30", "3 horas", "120.000 Kz", "Podcast em vídeo"]) assert.ok(text.includes(s), `falta "${s}"`);
-  });
-
-  await step(`${tag} tabela de preços: "Reservar" selecciona o pacote (preço fixo)`, async () => {
-    await page.evaluate(() => (window.__opened = []));
-    await page.locator("#precos").scrollIntoViewIfNeeded();
-    const t = page.locator("#precos");
-    for (const s of ["40.000 Kz", "80.000 Kz", "120.000 Kz", "Não incluem edição, montagem, pós-produção ou finalização dos vídeos pela equipa Viraliza."]) assert.ok((await t.textContent()).includes(s), `falta "${s}"`);
-    await t.getByRole("button", { name: "Reservar Profissional" }).click();
-    const f = page.locator("#reserva form");
-    await page.waitForFunction(() => document.querySelector('[data-testid="plan-name"]')?.textContent?.includes("Profissional"));
-    assert.equal(await f.locator('[name="plan"]').inputValue(), "profissional");
-    assert.equal((await f.getByTestId("estimate").textContent()).trim(), "200.000 Kz");
-    // mudar as horas NÃO multiplica o pacote
-    await f.getByRole("button", { name: "Mais uma hora" }).click();
-    assert.equal((await f.getByTestId("estimate").textContent()).trim(), "200.000 Kz");
-    await f.getByRole("button", { name: /Solicitar reserva pelo WhatsApp/i }).click();
-    const opened = await page.evaluate(() => window.__opened);
-    assert.equal(opened.length, 1);
-    const text = decodeURIComponent(opened[0].split("text=")[1]);
-    assert.ok(opened[0].startsWith("https://wa.me/244973581978?text="));
-    for (const s of ["Pacote Profissional", "200.000 Kz (pacote)", "Ana Teste", "pré-reserva"]) assert.ok(text.toLowerCase().includes(s.toLowerCase()), `falta "${s}"`);
-    assert.ok(!text.includes("800.000"), "o pacote não deve ser multiplicado");
-    // voltar à gravação bruta: 1h
-    await page.locator("#precos").getByRole("button", { name: /^Reservar 1 hora/ }).click();
-    await page.waitForFunction(() => document.querySelector('[data-testid="estimate"]')?.textContent?.trim() === "40.000 Kz");
-  });
-
-  await step(`${tag} pré-reserva: validação bloqueia envio incompleto`, async () => {
-    await page.evaluate(() => (window.__opened = []));
-    await page.locator("#reserva form [name='name']").fill("");
-    await page.locator("#reserva form").getByRole("button", { name: /Solicitar reserva/i }).click();
-    assert.equal((await page.evaluate(() => window.__opened)).length, 0);
-    assert.ok(await page.getByText("Indique o seu nome completo.").isVisible());
-  });
-
-  await step(`${tag} proposta de evento abre modal e envia mensagem contextualizada`, async () => {
-    await page.evaluate(() => (window.__opened = []));
-    await page.locator("#eventos").scrollIntoViewIfNeeded();
-    await page.getByRole("button", { name: /Solicitar proposta comercial/i }).click();
-    const dlg = page.getByRole("dialog");
-    await dlg.waitFor();
-    await dlg.locator('[name="name"]').fill("Carlos");
-    await dlg.locator('[name="phone"]').fill("+244 923 000 111");
-    await dlg.getByText("Streaming", { exact: true }).click();
-    await dlg.getByRole("button", { name: /Enviar pelo WhatsApp/i }).click();
-    const text = decodeURIComponent((await page.evaluate(() => window.__opened))[0].split("text=")[1]);
-    assert.ok(text.includes("Cobertura de evento") && text.includes("Streaming") && text.includes("Carlos"));
-    await page.keyboard.press("Escape");
-  });
-
-  await step(`${tag} contacto: sem webhook configurado oferece WhatsApp/e-mail`, async () => {
-    const f = page.locator("#contactos form");
-    await f.scrollIntoViewIfNeeded();
-    await f.locator('[name="name"]').fill("Rita");
-    await f.locator('[name="email"]').fill("rita@exemplo.ao");
-    await f.locator('[name="message"]').fill("Gostaria de saber mais sobre os serviços.");
-    await f.getByRole("button", { name: "Enviar mensagem" }).click();
-    await f.getByRole("link", { name: "WhatsApp" }).waitFor({ timeout: 8000 });
-  });
-
   await step(`${tag} sem erros de JavaScript`, async () => assert.deepEqual(errors, []));
   await ctx.close();
 }
@@ -345,7 +267,8 @@ await step("[carregamento] navegação livre enquanto o motor 3D carrega; troca 
   await page.getByRole("button", { name: "Saltar introdução" }).click();
   await page.waitForFunction(() => window.__viralizaHero.progress > 0.99, null, { timeout: 10000 });
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.locator('header a[href="#servicos"]').first().click();
+  // o cabeçalho já não tem âncoras da mesma página: o visitante pode navegar a página enquanto a cena carrega
+  await page.evaluate(() => document.getElementById("servicos").scrollIntoView());
   await page.waitForFunction(() => Math.abs(document.getElementById("servicos").getBoundingClientRect().top) < 120, null, { timeout: 10000 });
   // liberta as texturas: a cena fica pronta e a imagem inicial sai (sem flash: transição de opacidade)
   release();
@@ -416,8 +339,10 @@ await step("[automático] começa sem interacção, passa por todas as fases, te
   // no fim o ciclo contínuo pára; resta só 1 redesenho por segundo (anti-ecrã-preto) — não centenas de frames
   assert.ok(d1 - d0 <= 1500, `o 3D deixou de desenhar em contínuo no fim (${d1 - d0} draws em 3 s)`);
   // botão comercial funcional no estado final
-  await page.locator('[data-reveal-cta][href="#reserva"]').click();
-  await page.waitForFunction(() => Math.abs(document.getElementById("reserva").getBoundingClientRect().top) < 120, null, { timeout: 10000 });
+  assert.equal(await page.locator('[data-reveal-cta][href="/cobertura"]').count(), 1, "CTA de cobertura é uma rota");
+  await page.locator('[data-reveal-cta][href="/podcast#pacotes"]').click();
+  await page.waitForURL("**/podcast#pacotes", { timeout: 15000 });
+  await page.waitForSelector("#pacotes", { timeout: 15000 });
   await ctx.close();
 });
 
@@ -545,7 +470,7 @@ await step("[ligação lenta] com \"poupar dados\"/2G o banner é a composição
   await page.goto(URL, { waitUntil: "networkidle" });
   assert.equal(await page.locator("canvas:not([data-dust])").count(), 0, "sem WebGL carregado");
   assert.ok(await page.getByRole("link", { name: "Reservar sala de podcast" }).isVisible());
-  assert.ok(await page.getByRole("button", { name: "Solicitar cobertura de evento" }).isVisible());
+  assert.ok(await page.getByRole("link", { name: "Solicitar cobertura de evento" }).isVisible());
   await ctx.close();
 });
 

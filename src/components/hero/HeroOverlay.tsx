@@ -5,7 +5,7 @@ import { CHAPTERS, PHASES } from "@/animation/phases";
 import { onHeroProgress } from "@/animation/heroState";
 import { site } from "@/config/site";
 import { formatKz } from "@/lib/format";
-import { openQuote } from "@/components/forms/quoteBus";
+import Link from "next/link";
 
 /** Divide o texto em palavras mascaradas para a animação de entrada/saída. */
 function Words({ text }: { text: string }) {
@@ -139,12 +139,12 @@ export function HeroOverlay({ onSkip, pending = false }: { onSkip: () => void; p
           Transformamos momentos em experiências memoráveis.
         </p>
         <div className="pointer-events-auto mt-5 flex w-full max-w-md flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center squat:mt-2.5 squat:max-w-none squat:justify-start squat:gap-2">
-          <a data-reveal-cta href="#reserva" className="btn-primary invisible min-h-12 short:min-h-11 short:py-2.5 short:text-[12px] squat:min-h-10 squat:px-4 squat:py-2 squat:text-[11px]">
+          <Link data-reveal-cta href="/podcast#pacotes" className="btn-primary invisible min-h-12 short:min-h-11 short:py-2.5 short:text-[12px] squat:min-h-10 squat:px-4 squat:py-2 squat:text-[11px]">
             Reservar sala de podcast
-          </a>
-          <button data-reveal-cta type="button" onClick={() => openQuote("evento")} className="btn-ghost invisible min-h-12 short:min-h-11 short:py-2.5 short:text-[12px] squat:min-h-10 squat:px-4 squat:py-2 squat:text-[11px]">
+          </Link>
+          <Link data-reveal-cta href="/cobertura" className="btn-ghost invisible min-h-12 short:min-h-11 short:py-2.5 short:text-[12px] squat:min-h-10 squat:px-4 squat:py-2 squat:text-[11px]">
             Solicitar cobertura de evento
-          </button>
+          </Link>
         </div>
         <p data-reveal-cta className="invisible mt-3 text-xs tracking-wide text-white/70 squat:mt-1.5 squat:text-[10px]">
           Sala de podcast a partir de <strong className="text-white">{formatKz(site.podcast.hourlyRate)}</strong> / hora
